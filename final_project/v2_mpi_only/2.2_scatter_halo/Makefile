@@ -24,3 +24,5 @@ $(TARGET): $(OBJS)
 
 clean:
 	rm -f $(OBJS) $(TARGET)
+
+src/main.o: ../../v1_serial/include/problem_setup.hpp

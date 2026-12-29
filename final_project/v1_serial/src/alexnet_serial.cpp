@@ -4,7 +4,6 @@
 #include <algorithm> // For std::min, std::swap
 #include <cmath>     // For std::max, std::pow // LRN might use pow
 #include <string>    // For std::string
-#include <cstdlib>   // For rand(), RAND_MAX
 #include <cstddef>   // For size_t
 #include <limits>    // For numeric_limits if needed by layers
 
@@ -33,27 +32,6 @@ void calculate_pool_output_dims(int& outH, int& outW, int H, int W, int F, int S
     }
     outH = (H - F) / S + 1; // Standard pooling, assumes P=0
     outW = (W - F) / S + 1;
-}
-
-// Helper to initialize input data
-void initializeData(std::vector<float>& data, size_t size) {
-    data.resize(size);
-    for (size_t i = 0; i < size; ++i) {
-        data[i] = static_cast<float>(rand()) / static_cast<float>(RAND_MAX) * 0.1f;
-    }
-}
-
-// Helper to initialize weights
-void initializeWeights(std::vector<float>& weights, size_t size) {
-     weights.resize(size);
-    for (size_t i = 0; i < size; ++i) {
-        weights[i] = (static_cast<float>(rand()) / static_cast<float>(RAND_MAX) - 0.5f) * 0.02f;
-    }
-}
-
-// Helper to initialize biases
-void initializeBiases(std::vector<float>& biases, size_t size) {
-    biases.assign(size, 0.1f);
 }
 
 // Helper to print dimensions

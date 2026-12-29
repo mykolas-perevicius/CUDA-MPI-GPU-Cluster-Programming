@@ -1,0 +1,36 @@
+# Builds V1, V2.1 and V2.2 with their own Makefiles and compares every output
+# value with V1 on several process counts. No GPU here, so V3 and V4 are not run.
+name: CPU tests
+
+on:
+  push:
+    paths:
+      - "final_project/v1_serial/**"
+      - "final_project/v2_mpi_only/**"
+      - "final_project/tests/**"
+      - ".github/workflows/cpu-tests.yml"
+  pull_request:
+    paths:
+      - "final_project/v1_serial/**"
+      - "final_project/v2_mpi_only/**"
+      - "final_project/tests/**"
+      - ".github/workflows/cpu-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Open MPI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends openmpi-bin libopenmpi-dev
+          mpirun --version
+      - name: Build, run and compare with V1
+        run: python3 final_project/tests/run_cpu_tests.py

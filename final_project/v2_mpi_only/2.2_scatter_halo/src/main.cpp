@@ -10,6 +10,7 @@
 
 #include "../include/alexnet.hpp" // Includes LayerParams and inline helpers
 #include "../include/layers.hpp"  // Includes serial layer function prototypes
+#include "../../../v1_serial/include/problem_setup.hpp" // data shared with V1
 
 // 3D index helper (local definition ok)
 inline size_t idx3D(int h, int w, int c, int W, int C) {
@@ -26,25 +27,21 @@ int main(int argc, char** argv) {
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
 
+    const problem::Options options = problem::parseOptions(argc, argv, rank == 0);
+    if (!options.ok) { MPI_Finalize(); return 2; }
+
+    bool dumped = true; // stays true unless --dump was given and failed
+
     // 1) Common setup
-    int H = 227, W = 227, C = 3;
+    int H = problem::H, W = problem::W, C = problem::C;
     LayerParams conv1, conv2;
     std::vector<float> input, finalOut;
     int finalH = -1, finalW = -1, finalC = -1;
 
     if (rank == 0) {
         // initialize input & params
-        input.assign((size_t)H * W * C, 1.0f);
-        conv1.K = 96; conv1.F = 11; conv1.S = 4; conv1.P = 0;
-        conv1.F_pool = 3; conv1.S_pool = 2;
-        conv1.weights.assign((size_t)conv1.K * C * conv1.F * conv1.F, 0.01f);
-        conv1.biases.assign(conv1.K, 0.0f);
-        conv2.K = 256; conv2.F = 5; conv2.S = 1; conv2.P = 2;
-        conv2.F_pool = 3; conv2.S_pool = 2;
-        conv2.N_lrn = 5; conv2.alpha = 1e-4f; conv2.beta = 0.75f; conv2.k_lrn = 2.0f;
-        int C_conv2_input = conv1.K;
-        conv2.weights.assign((size_t)conv2.K * C_conv2_input * conv2.F * conv2.F, 0.01f);
-        conv2.biases.assign(conv2.K, 0.0f);
+        problem::setParameters(conv1, conv2);
+        problem::fillData(input, conv1, conv2, options.seed);
 
         // Calculate expected final dimensions (using inline helpers from alexnet.hpp)
         int H1 = convOutDim(H, conv1.F, conv1.P, conv1.S);
@@ -272,6 +269,10 @@ int main(int argc, char** argv) {
                        << "). Check trim/halo/layer logic." << std::endl;
         }
 
+        if (!options.dumpPath.empty()) {
+            dumped = problem::dumpOutput(options.dumpPath, finalOut, finalW, finalC);
+        }
+
         // Print shape and sample values
         std::cout << "shape: " << finalH << "x" << finalW << "x" << finalC << std::endl;
         std::cout << "Sample values: ";
@@ -286,5 +287,5 @@ int main(int argc, char** argv) {
     }
 
     MPI_Finalize();
-    return 0;
+    return dumped ? 0 : 1;
 }

@@ -31,11 +31,6 @@ void alexnetForwardPass(
     int H, int W, int C // Initial image dimensions
 );
 
-// Helper function to initialize data (e.g., random)
-void initializeData(std::vector<float>& data, size_t size);
-void initializeWeights(std::vector<float>& weights, size_t size);
-void initializeBiases(std::vector<float>& biases, size_t size);
-
 // Helper function to print dimensions (for debugging)
 void printDimensions(const std::string& layer_name, int H, int W, int C);
 
