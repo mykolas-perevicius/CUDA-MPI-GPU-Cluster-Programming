@@ -7,6 +7,8 @@
 #include <chrono>
 #include "../include/alexnet.hpp" // Include header which now defines inline helpers
 
+#include "../../../check.hpp"
+
 int main(int argc, char** argv) {
     MPI_Init(&argc, &argv);
     int rank, size;
@@ -33,6 +35,8 @@ int main(int argc, char** argv) {
         int C_conv2_input = conv1.K;
         conv2.weights.assign((size_t)conv2.K * C_conv2_input * conv2.F * conv2.F, 0.01f);
         conv2.biases.assign(conv2.K, 0.0f);
+
+        if (std::getenv("ALEXNET_CHECK_OUTPUT")) checkInput(input, conv1, conv2);
 
         // Calculate expected final dimensions (uses inline helpers from alexnet.hpp)
         int H1 = convOutDim(H, conv1.F, conv1.P, conv1.S);
@@ -89,6 +93,8 @@ int main(int argc, char** argv) {
     if (rank == 0) {
         // Calculate duration
         double duration_ms = std::chrono::duration<double, std::milli>(t_end - t_compute_start).count();
+
+        if (std::getenv("ALEXNET_CHECK_OUTPUT")) writeOutput(finalOut);
 
         // Print shape and sample values
         std::cout << "shape: " << finalH << "x" << finalW << "x" << finalC << std::endl;
