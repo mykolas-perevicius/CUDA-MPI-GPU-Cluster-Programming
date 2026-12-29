@@ -8,7 +8,8 @@ V1 (serial) is the reference. V2.1 (broadcast) and V2.2 (scatter + halo) run on
 output rows, so that some own no rows. All versions get the same seed.
 
 A value passes when |value - reference| <= ABS_TOL + REL_TOL * |reference|.
-The row count must match too. Uses only the Python standard library.
+The row count must match too. test_partition.cpp checks the row arithmetic alone.
+Uses only the Python standard library.
 
 MPIRUN replaces the launcher, for example MPIRUN="mpiexec --oversubscribe".
 """
@@ -49,6 +50,17 @@ def build(directory):
     subprocess.run(["make", "clean", "all"], cwd=directory, check=True)
 
 
+def test_partition():
+    """The row arithmetic alone, for far more sizes than the network has."""
+    with tempfile.TemporaryDirectory() as tmp:
+        program = str(Path(tmp) / "test_partition")
+        source = str(Path(__file__).with_name("test_partition.cpp"))
+        subprocess.run(["g++", "-std=c++11", "-O2", "-Wall", "-Wextra", source, "-o", program],
+                       check=True)
+        if subprocess.run([program]).returncode != 0:
+            raise Failure("row partitioning")
+
+
 def run(directory, processes, seed):
     """Return (shape, values, milliseconds). processes=0 runs without MPI."""
     launcher = MPIRUN + ["-np", str(processes)] if processes else []
@@ -63,8 +75,8 @@ def run(directory, processes, seed):
         except subprocess.TimeoutExpired:
             raise Failure(f"no result after {TIMEOUT_S} s") from None
         if result.returncode != 0:
-            last = (result.stderr.strip().splitlines() or ["no message"])[0]
-            raise Failure(f"exit code {result.returncode}: {last[:120]}")
+            message = [line for line in result.stderr.splitlines() if re.search(r"[A-Za-z]", line)]
+            raise Failure(f"exit code {result.returncode}: {(message or ['no message'])[0][:120]}")
         if not dump.exists():
             raise Failure("no output file")
         header, _, body = dump.read_bytes().partition(b"\n")
@@ -122,6 +134,7 @@ def main():
         for directory in (V1, V21, V22):
             build(directory)
 
+    test_partition()
     lines, timings, failed = [], [], 0
 
     def record(name, processes, seed, result, ok):

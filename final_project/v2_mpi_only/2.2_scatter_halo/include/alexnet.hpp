@@ -1,4 +1,5 @@
 #pragma once
+#include <mpi.h>
 #include <vector>
 
 /* -------- Layer hyper‑parameters -------- */
@@ -22,12 +23,19 @@ struct LayerParams {
 };
 
 /* --------------- API --------------- */
-// Needs definition in alexnet_mpi.cpp
-void alexnetForwardPassMPI(std::vector<float>& input,
-                           const LayerParams& conv1,
-                           const LayerParams& conv2,
-                           int H, int W, int C,
-                           std::vector<float>& output);
+// The rows of one feature map that this process owns: ownedRows(H, size, rank)
+// of a map with H x W x C values in total.
+struct FeatureMap {
+    int H, W, C;
+    std::vector<float> rows;
+};
+
+// Both AlexNet blocks on the rows owned by each process of comm. Every process
+// has to call it, including those that own no rows.
+FeatureMap alexnetForwardPassMPI(const FeatureMap& input,
+                                 const LayerParams& conv1,
+                                 const LayerParams& conv2,
+                                 MPI_Comm comm);
 
 /* -------- Helpers -------- */
 // Defined inline so they can be included in multiple places without linker errors
@@ -37,7 +45,6 @@ inline int convOutDim(int dim, int F, int P, int S) {
     return (dim - F + 2 * P) / S + 1;
 }
 
-// *** ADD THIS INLINE DEFINITION ***
 inline int poolOutDim(int dim, int F, int S) {
     if (S <= 0) return 0; // Avoid division by zero
     return (dim - F) / S + 1; // Assumes P=0 for pooling
