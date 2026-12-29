@@ -1,0 +1,1914 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src blob: 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src blob: data:"
+    />
+    <link rel="icon" href="data:," />
+    <title>AlexNet in parallel • Layer Lab</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #eff4f3;
+        --low: #a5b3bf;
+        --edge: #303940;
+        --mint: #77efc0;
+        --red: #ff847b;
+      }
+      body {
+        margin: auto;
+        padding: 0 4vw 48px;
+        max-width: 1360px;
+        background: #0c1014;
+        color: var(--ink);
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+      }
+      header,
+      .row,
+      .legend,
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        padding: 21px 0;
+        border-bottom: 1px solid var(--edge);
+      }
+      .brand {
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        font-size: 18px;
+      }
+      svg {
+        color: var(--mint);
+        vertical-align: middle;
+      }
+      small,
+      .mono,
+      output {
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+        color: var(--low);
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 50px);
+        letter-spacing: -0.05em;
+        line-height: 1.1;
+        margin: 30px 0 8px;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.4px;
+        margin: 0;
+      }
+      p {
+        margin: 6px 0;
+        color: var(--low);
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 550;
+        background: #20272e;
+        border: 1px solid var(--edge);
+        color: inherit;
+        min-height: 44px;
+        border-radius: 8px;
+        padding: 8px 16px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--mint);
+      }
+      :focus-visible {
+        outline: 3px solid #ffc368;
+        outline-offset: 3px;
+      }
+      :disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      fieldset {
+        padding: 0;
+        border: none;
+        margin: 0;
+        min-width: 0;
+      }
+      .controls {
+        display: flex;
+        align-items: flex-end;
+        gap: 24px;
+        margin: 25px 0 12px;
+      }
+      label,
+      .caption {
+        font-size: 13px;
+        color: var(--low);
+        font-weight: 550;
+      }
+      .split {
+        flex: 1;
+      }
+      input {
+        width: 100%;
+        height: 44px;
+        margin: 0;
+        accent-color: var(--mint);
+        display: block;
+        cursor: pointer;
+      }
+      .modes {
+        display: flex;
+        background: #14191e;
+        padding: 3px;
+        border-radius: 10px;
+        border: 1px solid var(--edge);
+        margin-top: 6px;
+      }
+      .modes button {
+        border-color: transparent;
+        background: none;
+        color: var(--low);
+        min-height: 38px;
+        font-size: 14px;
+      }
+      .modes button[aria-pressed="true"] {
+        background: #213d36;
+        color: var(--mint);
+      }
+      #run {
+        background: var(--mint);
+        color: #0c241d;
+        border: 0;
+        min-height: 46px;
+        min-width: 124px;
+      }
+      #run svg {
+        color: inherit;
+        margin-right: 7px;
+      }
+      output,
+      .green {
+        color: var(--mint);
+      }
+      #lesson {
+        font-size: 14px;
+        min-height: 24px;
+      }
+      .panel {
+        background: #141a20;
+        border: 1px solid var(--edge);
+        border-radius: 15px;
+        padding: 22px;
+        min-width: 0;
+      }
+      .pipeline {
+        margin: 22px 0 16px;
+      }
+      .track {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 13px;
+        margin: 18px 0;
+      }
+      .layer {
+        min-width: 0;
+        background: none;
+        border: 1px solid transparent;
+        padding: 4px;
+        font-size: 14px;
+        text-align: left;
+      }
+      .layer[aria-pressed="true"] {
+        border-color: var(--mint);
+        color: var(--mint);
+        background: #1d332f;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        image-rendering: pixelated;
+        border-radius: 4px;
+        background: #0e1319;
+        aspect-ratio: 1;
+      }
+      .layer canvas {
+        margin-bottom: 9px;
+      }
+      .layer small {
+        display: block;
+        font-size: clamp(10px, 1vw, 13px);
+      }
+      #picture {
+        image-rendering: auto;
+      }
+      .note {
+        font-size: 13px;
+        color: var(--low);
+      }
+      .bottom {
+        display: grid;
+        grid-template-columns: 1fr 1.22fr;
+        gap: 16px;
+      }
+      .inspect {
+        display: grid;
+        grid-template-columns: minmax(120px, 44%) 1fr;
+        gap: 20px;
+        margin-top: 19px;
+        align-items: center;
+      }
+      #detail {
+        border-radius: 6px;
+      }
+      #channel {
+        height: 42px;
+      }
+      #verdict {
+        font-size: 14px;
+      }
+      .bad {
+        color: var(--red);
+      }
+      .legend {
+        justify-content: flex-start;
+        font-size: 13px;
+        color: var(--low);
+        margin: 15px 0;
+      }
+      .legend span:before {
+        display: inline-block;
+        content: "";
+        background: var(--mint);
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 6px;
+      }
+      .legend span + span:before,
+      .bar {
+        background: #3b4755;
+      }
+      .lane {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 12px monospace;
+        color: var(--low);
+        margin: 8px 0;
+      }
+      .bar {
+        flex: 1;
+        height: 13px;
+        position: relative;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .bar i {
+        position: absolute;
+        height: 100%;
+        background: var(--mint);
+      }
+      #traffic {
+        padding-top: 14px;
+        border-top: 1px solid var(--edge);
+        margin: 17px 0 8px;
+        flex-wrap: wrap;
+      }
+      #compare {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        margin: 12px 0;
+        font-size: 12px;
+      }
+      #compare b {
+        display: block;
+        font: 12px monospace;
+        margin-top: 3px;
+      }
+      #traffic strong {
+        font: 15px monospace;
+        color: var(--mint);
+      }
+      details {
+        margin-top: 20px;
+        color: var(--low);
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 10px 0;
+        color: var(--ink);
+      }
+      @media (max-width: 960px) {
+        .controls {
+          flex-wrap: wrap;
+          gap: 10px 16px;
+        }
+        .split {
+          min-width: 155px;
+        }
+        .track {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .bottom {
+          grid-template-columns: 1fr;
+        }
+        .inspect {
+          grid-template-columns: minmax(120px, 32%) 1fr;
+        }
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 0 15px 36px;
+        }
+        header {
+          padding: 13px 0;
+        }
+        header small {
+          font-size: 11px;
+        }
+        h1 {
+          margin-top: 22px;
+        }
+        p {
+          font-size: 14px;
+        }
+        .controls {
+          margin-top: 17px;
+          display: grid;
+          grid-template-columns: 1fr auto;
+        }
+        .choice {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .modes button {
+          padding: 6px 4px;
+          flex: 1;
+          min-height: 44px;
+          font-size: 13px;
+          white-space: nowrap;
+        }
+        #upload {
+          grid-column: 1;
+          grid-row: 3;
+        }
+        #run {
+          grid-column: 2;
+          grid-row: 3;
+        }
+        #gpu {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .panel {
+          padding: 14px;
+        }
+        .track {
+          gap: 9px 3px;
+          margin: 12px -5px;
+        }
+        .layer {
+          font-size: 12px;
+          padding: 3px;
+        }
+        .layer small {
+          font-size: 10px;
+        }
+        .pipeline {
+          margin-top: 14px;
+        }
+        .inspect {
+          gap: 12px;
+          grid-template-columns: 43% 1fr;
+        }
+        .note {
+          font-size: 12px;
+        }
+        h2 {
+          font-size: 17px;
+        }
+        .row {
+          gap: 6px;
+        }
+        #status {
+          font-size: 11px;
+        }
+        .split {
+          grid-column: 1/-1;
+        }
+        fieldset:has(#gpu:not([hidden])) .split {
+          grid-column: 1;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #tour {
+        color: var(--mint);
+        border-color: #397564;
+        background: #14312b;
+      }
+      #filters,
+      .foot {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      #filters {
+        margin-top: 14px;
+      }
+      #filters .modes {
+        margin: 0;
+      }
+      #filters button {
+        padding: 6px 18px;
+      }
+      .foot span {
+        flex: 1;
+      }
+      #slow {
+        color: var(--mint);
+        font-size: 14px;
+      }
+      #slow:disabled {
+        cursor: default;
+      }
+      progress {
+        width: 100%;
+        height: 5px;
+        accent-color: var(--mint);
+        display: block;
+        margin: 12px 0 0;
+        border: none;
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--edge);
+      }
+      progress::-webkit-progress-bar {
+        background: var(--edge);
+      }
+      progress::-webkit-progress-value {
+        background: var(--mint);
+      }
+      #target {
+        position: relative;
+      }
+      #detail[tabindex="0"] {
+        cursor: crosshair;
+      }
+      #cursor {
+        position: absolute;
+        width: calc(100% / 13);
+        height: calc(100% / 13);
+        border: 2px solid white;
+        box-shadow: 0 0 0 1px #111;
+        pointer-events: none;
+      }
+      #field,
+      #replay {
+        margin: 16px 0;
+      }
+      #move {
+        justify-content: flex-start;
+      }
+      #move button {
+        font-size: 18px;
+        padding: 0;
+      }
+      #reset:disabled {
+        opacity: 1;
+      }
+      #owners {
+        margin: 8px 0;
+        word-spacing: 10px;
+        font-family: monospace;
+      }
+      #path {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+      #path > div {
+        color: var(--low);
+        font: 12px/1.55 monospace;
+      }
+      #path strong {
+        display: inline-block;
+        margin-top: 8px;
+        color: var(--ink);
+        font: 600 14px system-ui;
+      }
+      .travel {
+        color: #ffe598;
+      }
+      #replay {
+        border-top: 1px solid var(--edge);
+        padding-top: 16px;
+      }
+      #replay button,
+      #field button {
+        min-width: 44px;
+      }
+      .scene {
+        position: relative;
+        display: flex;
+        gap: 2px;
+        height: 104px;
+        align-items: flex-start;
+        margin: 10px 0 0;
+      }
+      .scene > div {
+        flex: 1;
+        text-align: center;
+        padding: 8px 0;
+        background: #222930;
+        opacity: 0.6;
+        border-radius: 6px;
+        font: 14px monospace;
+      }
+      .scene .end {
+        opacity: 1;
+        background: #344254;
+      }
+      .scene span {
+        position: absolute;
+        top: 74px;
+        height: 2px;
+        background: #b9c8db;
+      }
+      .scene span:after {
+        content: "";
+        position: absolute;
+        border: solid #b9c8db;
+        border-width: 2px 2px 0 0;
+        width: 8px;
+        height: 8px;
+        top: -4px;
+      }
+      .scene .right:after {
+        right: 0;
+        transform: rotate(45deg);
+      }
+      .scene .left:after {
+        left: 0;
+        transform: rotate(-135deg);
+      }
+      .scene i {
+        position: absolute;
+        z-index: 1;
+        left: var(--source);
+        top: 68px;
+        background: repeating-linear-gradient(var(--color) 0 3px, #141a20 3px 5px);
+        width: 30px;
+        height: 14px;
+        transform: translateX(-50%);
+        box-shadow: 0 0 10px var(--color);
+      }
+      .packetInfo {
+        font: 14px monospace;
+        text-align: center;
+        color: var(--low);
+        margin-bottom: 18px;
+      }
+      .packetInfo strong {
+        color: var(--mint);
+      }
+      @keyframes send {
+        0%,
+        12% {
+          left: var(--source);
+        }
+        88%,
+        100% {
+          left: var(--dest);
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .moving {
+          animation: send 1.7s ease-in-out both;
+        }
+      }
+      .focus {
+        outline: 3px solid var(--mint);
+        outline-offset: 5px;
+        box-shadow: 0 0 0 100vmax #03070a9c;
+        position: relative;
+        z-index: 2;
+        border-radius: 8px;
+        opacity: 1 !important;
+      }
+      .focus :disabled,
+      .focus button {
+        opacity: 1;
+      }
+      #guide {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(460px, 93vw);
+        padding: 12px 18px;
+        z-index: 5;
+        background: #18232c;
+        border: 1px solid #53636c;
+        border-radius: 14px;
+        box-shadow: 0 12px 40px #0007;
+      }
+      #guide button {
+        font-size: 14px;
+      }
+      #caption {
+        margin: 10px 0;
+        font-size: 17px;
+      }
+      #advance {
+        background: var(--mint);
+        color: #12312a;
+      }
+      #dots i {
+        display: inline-block;
+        width: 16px;
+        height: 5px;
+        border-radius: 5px;
+        background: #435465;
+        margin-right: 4px;
+      }
+      #dots .lit {
+        background: var(--mint);
+      }
+      main[inert] {
+        padding-bottom: 55vh;
+      }
+      @media (max-width: 950px) {
+        #path {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 620px) {
+        #tour {
+          padding: 6px 12px;
+          font-size: 14px;
+        }
+        #filters {
+          gap: 6px;
+          font-size: 14px;
+        }
+        #filters .modes {
+          width: 100%;
+        }
+        #filters button {
+          padding: 5px 2px;
+        }
+        .foot {
+          gap: 8px;
+        }
+        #slow {
+          padding: 7px;
+        }
+        #path {
+          gap: 12px 6px;
+        }
+        #path > div {
+          font: 11px/1.5 monospace;
+          overflow-wrap: anywhere;
+        }
+        #field {
+          padding: 12px;
+        }
+        #guide {
+          bottom: 10px;
+        }
+        #caption {
+          font-size: 15px;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        .controls {
+          margin-top: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 9 15 2 28 9 15 16Z M2 15 15 22 28 15 M2 21 15 28 28 21" /></svg
+        >Layer Lab
+      </div>
+      <button id="tour">▷ &nbsp; 1 min tour</button>
+    </header>
+    <main>
+      <h1>AlexNet in parallel</h1>
+      <p>Split a picture across workers. See how sharing border rows changes the result.</p>
+      <fieldset id="controls" class="controls">
+        <button id="upload">↑ &nbsp; Open image</button>
+        <input hidden style="display: none" id="file" type="file" accept="image/png,image/jpeg,image/webp" />
+        <div class="split">
+          <label class="row" for="workers">Web Workers <output id="number">4</output></label>
+          <input id="workers" type="range" min="1" max="8" value="4" />
+        </div>
+        <div class="choice">
+          <div class="caption">Data sharing</div>
+          <div class="modes" role="group" aria-label="Data sharing">
+            <button data-mode="full">Send all</button
+            ><button data-mode="halo" aria-pressed="true">Border rows</button
+            ><button data-mode="short">Short borders</button>
+          </div>
+        </div>
+        <select id="gpu" aria-label="Compute engine" hidden>
+          <option>CPU</option>
+          <option>WebGPU</option>
+        </select>
+        <button id="run">
+          <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor">
+            <path d="M1 1 13 8 1 15Z" /></svg
+          >Run again
+        </button>
+      </fieldset>
+      <p id="lesson"></p>
+      <fieldset id="filters">
+        <div><strong>Filters</strong> <small> · Not trained weights</small></div>
+        <div class="modes" role="group" aria-label="Filters">
+          <button data-bank="random" aria-pressed="true">Random</button>
+          <button data-bank="edges">Edges</button>
+          <button data-bank="blur">Blur</button>
+          <button data-bank="corners">Corners</button>
+        </div>
+      </fieldset>
+      <section class="panel pipeline">
+        <div class="row">
+          <h2>Forward pass</h2>
+          <output id="status" role="status"></output>
+        </div>
+        <progress id="progress" max="7" value="0" aria-label="Layers complete"></progress>
+        <div class="track" id="track">
+          <button class="layer" id="reset" title="Restore sample landscape">
+            <canvas id="picture" width="227" height="227"></canvas>Input<small>227×227×3</small>
+          </button>
+        </div>
+        <div class="row foot">
+          <span class="note">Pick a layer to explore. Input restores the sample. Images stay here.</span>
+          <button id="slow" disabled>▷ Slow motion</button>
+        </div>
+        <section id="replay" hidden aria-label="Transfer replay">
+          <div class="row">
+            <strong id="packet"></strong><button id="closeReplay" aria-label="Close replay">×</button>
+          </div>
+          <div id="flight"></div>
+          <div class="row">
+            <button id="prev" aria-label="Previous transfer">←</button><button id="play">Pause</button
+            ><button id="next" aria-label="Next transfer">→</button><small id="position"></small>
+          </div>
+        </section>
+      </section>
+      <div class="bottom" id="results">
+        <section class="panel">
+          <div class="row">
+            <h2 id="title">Output</h2>
+            <small id="shape"></small>
+          </div>
+          <div class="inspect">
+            <div id="target">
+              <canvas id="detail" aria-label="Selected feature map"></canvas><i hidden id="cursor"></i>
+            </div>
+            <div>
+              <label for="channel" class="row">Channel <output id="index"></output></label>
+              <input id="channel" type="range" min="1" value="1" max="256" />
+              <p class="note" id="explain"></p>
+              <p id="verdict"></p>
+            </div>
+          </div>
+        </section>
+        <section class="panel" id="timing">
+          <div class="row">
+            <h2>Worker timeline</h2>
+            <output id="total"></output>
+          </div>
+          <div class="legend"><span id="compute">Compute</span><span>Wait &amp; overhead</span></div>
+          <div id="timeline"></div>
+          <div class="row" id="traffic"><span>Between workers</span><strong id="bytes"></strong></div>
+          <div id="compare" class="note"></div>
+          <div class="note">Browser timings only. These do not predict cluster performance.</div>
+        </section>
+      </div>
+      <section id="field" class="panel" hidden>
+        <div class="row">
+          <h2>Receptive field</h2>
+          <button id="closeField" aria-label="Close receptive field">×</button>
+        </div>
+        <p id="coordinates" aria-live="polite"></p>
+        <div id="owners"></div>
+        <div id="move" class="row">
+          <button aria-label="Move left">←</button><button aria-label="Move up">↑</button>
+          <button aria-label="Move down">↓</button><button aria-label="Move right">→</button>
+        </div>
+        <div id="path"></div>
+        <p class="note">
+          White boxes show the cells that can contribute. Colors split rows by owner. Arrows show which of
+          those rows another worker needs. Red means missing. Rows and columns start at 1.
+        </p>
+      </section>
+      <details>
+        <summary>How to read this experiment</summary>
+        <p>
+          These are the first two blocks of the course model. Choose fixed random filters or hand-built
+          patterns. Both produce feature maps without assigning a label. Each thumbnail shows four channels,
+          stretched separately from dark (low) to bright (high). Images resize to a square.
+        </p>
+        <p>
+          Each worker owns a horizontal band. Before each convolution and pool, workers send full bands, just
+          the overlapping rows (halos), or one fewer row per required side. Missing values become zero. Red
+          stripes mark output rows where any channel differs from a complete pass by more than 0.00001.
+        </p>
+        <p>
+          The comparison predicts bytes for the current worker count. The total above it counts actual
+          payloads. Bytes count the float32 values sent through worker-to-worker ports. Setup, input
+          distribution, map copies for display and the separate accuracy check are excluded. Each bar spans
+          the same wall time after setup. The number beside it adds up the green intervals. Green measures the
+          layer routine, including dispatch and readback on WebGPU. Gray includes exchanges, synchronization,
+          drawing and scheduling. Clock resolution can hide very short layers.
+        </p>
+      </details>
+    </main>
+    <aside id="guide" hidden aria-label="Guided tour">
+      <div class="row"><output id="step"></output><button id="leave">Exit tour</button></div>
+      <div id="caption" aria-live="polite"></div>
+      <div class="row">
+        <div id="dots"></div>
+        <button id="advance">Next →</button>
+      </div>
+    </aside>
+    <script>
+      function random(seed) {
+        return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) >>> 8) / 16777216;
+      }
+
+      // Intersect the recipient's receptive field with the sender's owned rows.
+      function span({ w, h, f, s, p }, from, to, count, mode) {
+        const cut = (side, i) => Math.floor((side * i) / count);
+        let a = cut(w, from),
+          b = cut(w, from + 1);
+        if (f === 1) return from === to ? [a, b] : [0, 0];
+        if (mode === "full") return [a, b];
+        let low = cut(h, to) * s - p,
+          high = (cut(h, to + 1) - 1) * s - p + f;
+        if (mode === "short") {
+          if (from < to) low++;
+          if (from > to) high--;
+        }
+        return [Math.max(low, a), Math.min(high, b)];
+      }
+
+      function processRows() {
+        let rank, count, mode, ports, local, device, weights;
+        const cut = (side, i) => Math.floor((side * i) / count);
+        // A peer can send before our next layer command arrives. Keep the
+        // listener installed once the port starts, buffering early deliveries.
+        let inbox;
+        function receiver(port) {
+          if (!port) return;
+          const queue = [];
+          let waiting;
+          port.onmessage = ({ data }) => {
+            if (waiting) {
+              waiting(data);
+              waiting = null;
+            } else queue.push(data);
+          };
+          return () =>
+            queue.length
+              ? Promise.resolve(queue.shift())
+              : new Promise((resolve) => {
+                  waiting = resolve;
+                });
+        }
+
+        async function exchange(layer) {
+          const { w, c } = layer,
+            width = w * c,
+            base = cut(w, rank);
+          const input = new Float32Array(w * width);
+          input.set(local, base * width);
+          let sent = 0;
+          const transfers = [];
+          const pending = [];
+          ports.forEach((port, i) => {
+            if (!port) return;
+            const [a, b] = span(layer, rank, i, count, mode);
+            if (b > a) {
+              const rows = local.slice((a - base) * width, (b - base) * width);
+              sent += rows.byteLength;
+              transfers.push({ from: rank, to: i, a, b, bytes: rows.byteLength });
+              port.postMessage(rows, [rows.buffer]);
+            }
+            const [start, end] = span(layer, i, rank, count, mode);
+            if (end > start)
+              pending.push(
+                inbox[i]().then((rows) => {
+                  input.set(rows, start * width);
+                }),
+              );
+          });
+          await Promise.all(pending);
+          return { input, sent, transfers };
+        }
+
+        // Hand-built spatial filters. Mix RGB in block one. Each second
+        // block filter follows one first-block channel to retain its structure.
+        function designed(bank, k, d, i) {
+          const f = k === 96 ? 11 : 5,
+            channel = Math.floor(i / (f * f));
+          if (k === 256 && channel !== d % 96) return 0;
+          let x = (i % f) - (f >> 1),
+            y = (Math.floor(i / f) % f) - (f >> 1);
+          const scale = k === 96 ? [0.299, 0.587, 0.114][channel] : 1;
+          const radius = 1 + (Math.floor(d / 4) % (f >> 1));
+          if (Math.abs(x) > radius || Math.abs(y) > radius) return 0;
+          if (bank === "blur") {
+            // Normalized separable tent.
+            return (scale * (radius + 1 - Math.abs(x)) * (radius + 1 - Math.abs(y))) / (radius + 1) ** 4;
+          }
+          for (let n = 0; n < d % 4; n++) [x, y] = [-y, x];
+          if (bank === "edges") return (scale * Math.sign(x)) / (radius * (2 * radius + 1));
+          // Contrast one quadrant with the other three (a right-angle template).
+          if (x === 0 || y === 0) return 0;
+          return (scale * (x > 0 && y > 0 ? 1 : -1 / 3)) / (radius * radius);
+        }
+
+        function cpu({ op, w, c, h, k, f, s, p }, start, size, input, filter) {
+          const out = new Float32Array(size);
+          const patch = new Float32Array(c * f * f);
+          const round = Math.fround;
+          for (let j = 0; j < size; j += k) {
+            const y = (start + Math.floor(j / k / h)) * s - p,
+              x = ((j / k) % h) * s - p;
+            const offset = (y * w + x) * c;
+            if (op === "conv") {
+              // Pack each patch once in V1's channel, row, column order.
+              let q = 0;
+              for (let d = 0; d < c; d++)
+                for (let r = y; r < y + f; r++)
+                  for (let u = x; u < x + f; u++)
+                    patch[q++] = r < 0 || r >= w || u < 0 || u >= w ? 0 : input[(r * w + u) * c + d];
+              out.fill(0.1, j, j + k);
+              for (let l = 0; l < q; l++) {
+                const v = patch[l],
+                  base = l * k;
+                for (let d = 0; d < k; d += 4) {
+                  out[j + d] += Math.fround(v * filter[base + d]);
+                  out[j + d + 1] += Math.fround(v * filter[base + d + 1]);
+                  out[j + d + 2] += Math.fround(v * filter[base + d + 2]);
+                  out[j + d + 3] += Math.fround(v * filter[base + d + 3]);
+                }
+              }
+            } else
+              for (let d = 0; d < c; d++) {
+                const i = offset + d;
+                if (op === "relu") out[j + d] = Math.max(0, input[i]);
+                if (op === "pool") {
+                  let best = -Infinity;
+                  for (let r = 0; r < f; r++)
+                    for (let u = 0; u < f; u++) best = Math.max(best, input[i + (r * w + u) * c]);
+                  out[j + d] = best;
+                }
+                if (op === "lrn") {
+                  let sum = 0;
+                  for (let l = Math.max(0, d - 2); l <= Math.min(c - 1, d + 2); l++)
+                    sum = round(sum + round(input[offset + l] ** 2));
+                  out[j + d] = input[i] / round(round(2 + round(0.00002 * sum)) ** 0.75);
+                }
+              }
+          }
+          return out;
+        }
+
+        async function graphics({ op, w, c, h, k, f, s, p }, start, size, input, filter) {
+          const body = {
+            conv: `var sum=0.1;
+        for(var d=0;d<C;d++){
+          for(var r=0;r<F;r++){
+            for(var u=0;u<F;u++){
+              let iy=y+r; let ix=x+u;
+              if(iy>=0 && iy<W && ix>=0 && ix<W){
+                sum+=a[(iy*W+ix)*C+d]*b[((ch*C+d)*F+r)*F+u];
+              }
+            }
+          }
+        }
+        z[i]=sum;`,
+            pool: `var m=0.0;
+        for(var r=0;r<F;r++){for(var u=0;u<F;u++){
+          m=max(m,a[base+(r*W+u)*C+ch]);
+        }} z[i]=m;`,
+            relu: "z[i]=max(0.0,a[base+ch]);",
+            lrn: `var sum=0.0;
+        for(var d=max(0,ch-2);d<=min(C-1,ch+2);d++){
+          let v=a[base+d]; sum+=v*v;
+        }
+        z[i]=a[base+ch]/pow(2.0+0.00002*sum,0.75);`,
+          };
+          const code = `
+      @group(0) @binding(0) var<storage,read> a:array<f32>;
+      @group(0) @binding(1) var<storage,read> b:array<f32>;
+      @group(0) @binding(2) var<storage,read_write> z:array<f32>;
+      const W:i32=${w}; const C:i32=${c}; const F:i32=${f};
+      @compute @workgroup_size(64)
+      fn main(@builtin(global_invocation_id) gid:vec3u){
+        let i=i32(gid.x); if(i>=${size}){return;}
+        let ch=i%${k};
+        let y=(i/${k * h}+${start})*${s}-${p};
+        let x=(i/${k}%${h})*${s}-${p};
+        let base=(y*W+x)*C;
+        ${body[op]}
+      }`;
+          const pipe = await device.createComputePipelineAsync({
+            layout: "auto",
+            compute: { module: device.createShaderModule({ code }), entryPoint: "main" },
+          });
+          const U = GPUBufferUsage,
+            bytes = size * 4;
+          const buffers = [];
+          function buffer(size, usage, data) {
+            const b = device.createBuffer({ size, usage });
+            buffers.push(b);
+            if (data) device.queue.writeBuffer(b, 0, data);
+            return b;
+          }
+          device.pushErrorScope("validation");
+          const z = buffer(bytes, U.STORAGE | U.COPY_SRC);
+          const read = buffer(bytes, U.MAP_READ | U.COPY_DST);
+          const entries = [input, filter, null]
+            .map((data, binding) => ({
+              binding,
+              resource: { buffer: data ? buffer(data.byteLength, U.STORAGE | U.COPY_DST, data) : z },
+            }))
+            .filter((e) => e.binding !== 1 || filter);
+          const enc = device.createCommandEncoder(),
+            pass = enc.beginComputePass();
+          pass.setPipeline(pipe);
+          pass.setBindGroup(0, device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries }));
+          pass.dispatchWorkgroups(Math.ceil(size / 64));
+          pass.end();
+          enc.copyBufferToBuffer(z, 0, read, 0, bytes);
+          device.queue.submit([enc.finish()]);
+          const error = await device.popErrorScope();
+          if (error) throw error;
+          await read.mapAsync(GPUMapMode.READ);
+          const out = new Float32Array(read.getMappedRange().slice(0));
+          buffers.forEach((b) => b.destroy());
+          return out;
+        }
+
+        self.onmessage = async ({ data }) => {
+          try {
+            if (data.ports) {
+              ({ rank, count, mode, ports, local } = data);
+              inbox = ports.map(receiver);
+              const next = random(123);
+              // Transpose filter storage, preserving V1 accumulation order.
+              weights = [
+                [96, 363],
+                [256, 2400],
+              ].map(([k, n]) => {
+                const values = new Float32Array(k * n);
+                for (let d = 0; d < k; d++)
+                  for (let i = 0; i < n; i++)
+                    values[data.gpu ? d * n + i : i * k + d] =
+                      data.bank === "random" ? 0.02 * (next() - 0.5) : designed(data.bank, k, d, i);
+                return values;
+              });
+              if (data.gpu) {
+                const adapter = await navigator.gpu.requestAdapter();
+                device = await adapter.requestDevice();
+              }
+              postMessage({});
+              return;
+            }
+            const { input, sent, transfers } = await exchange(data);
+            const start = cut(data.h, rank),
+              size = (cut(data.h, rank + 1) - start) * data.h * data.k;
+            const before = performance.timeOrigin + performance.now();
+            local = await (device ? graphics : cpu)(data, start, size, input, weights[data.filter]);
+            const after = performance.timeOrigin + performance.now();
+            postMessage({ local, start, sent, transfers, before, after });
+          } catch (e) {
+            postMessage({ error: String(e) });
+          }
+        };
+      }
+
+      const layers = [
+        ["Conv 1", "conv", 55, 96, 11, 4, 0, 0],
+        ["ReLU 1", "relu", 55, 96, 1, 1, 0],
+        ["Pool 1", "pool", 27, 96, 3, 2, 0],
+        ["Conv 2", "conv", 27, 256, 5, 1, 2, 1],
+        ["ReLU 2", "relu", 27, 256, 1, 1, 0],
+        ["Pool 2", "pool", 13, 256, 3, 2, 0],
+        ["LRN 2", "lrn", 13, 256, 1, 1, 0],
+      ].map(([name, op, h, k, f, s, p, filter]) => ({ name, op, h, k, f, s, p, filter }));
+      const url = URL.createObjectURL(
+        new Blob([random.toString(), "\n", span.toString(), "\n(", processRows.toString(), ")()"], {
+          type: "text/javascript",
+        }),
+      );
+      const clock = () => performance.timeOrigin + performance.now();
+
+      async function forward(image, count, mode, gpu = false, show = () => {}, bank = "random", signal) {
+        const team = [],
+          records = [];
+        const links = Array.from({ length: count }, () => Array(count).fill(null));
+        const times = links.map(() => []);
+        function send(i, data, transfer = []) {
+          return new Promise((resolve, reject) => {
+            const cancel = () => reject(signal.reason);
+            signal?.addEventListener("abort", cancel, { once: true });
+            team[i].onerror = (e) => reject(Error(e.message));
+            team[i].onmessage = (e) => {
+              signal?.removeEventListener("abort", cancel);
+              if (e.data.error) reject(Error(e.data.error));
+              else resolve(e.data);
+            };
+            team[i].postMessage(data, transfer);
+          });
+        }
+        try {
+          for (let i = 0; i < count; i++) team.push(new Worker(url));
+          for (let i = 0; i < count; i++)
+            for (let j = 0; j < i; j++) {
+              const channel = new MessageChannel();
+              links[i][j] = channel.port1;
+              links[j][i] = channel.port2;
+            }
+          let w = 227,
+            c = 3,
+            output,
+            sent = 0;
+          await Promise.all(
+            links.map((ports, rank) => {
+              const cut = (i) => Math.floor((i * w) / count) * w * c;
+              const local = image.slice(cut(rank), cut(rank + 1));
+              return send(rank, { rank, count, mode, gpu, ports, local, bank }, [
+                local.buffer,
+                ...ports.filter(Boolean),
+              ]);
+            }),
+          );
+          const begin = clock();
+          for (const layer of layers) {
+            const { h, k } = layer;
+            output = new Float32Array(h * h * k);
+            const parts = await Promise.all(team.map((_, i) => send(i, { ...layer, w, c })));
+            parts.forEach(({ local, start, before, after, transfers, sent: bytes }, i) => {
+              output.set(local, start * h * k);
+              sent += bytes;
+              for (const event of transfers) records.push({ ...event, layer: layers.indexOf(layer) });
+              times[i].push([before - begin, after - begin]);
+            });
+            w = h;
+            c = k;
+            show(layer, output);
+          }
+          return { output, times, sent, records, elapsed: clock() - begin, gpu };
+        } finally {
+          team.forEach((worker) => worker.terminate());
+        }
+      }
+
+      const $ = (id) => document.getElementById(id);
+      const picture = $("picture").getContext("2d", { willReadFrequently: true });
+      function landscape() {
+        const ctx = picture,
+          rand = random(917);
+        function gradient(y, h, a, b) {
+          const g = ctx.createLinearGradient(0, y, 0, y + h);
+          g.addColorStop(0, a);
+          g.addColorStop(1, b);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, y, 227, h);
+        }
+        gradient(0, 147, "#914a78", "#ff8858");
+        ctx.fillStyle = "#ffdb8c";
+        ctx.beginPath();
+        ctx.arc(138, 82, 46, 0, 7);
+        ctx.fill();
+        for (let j = 0; j < 38; j++) {
+          ctx.fillStyle = "#ffbc8444";
+          ctx.fillRect(rand() * 227, rand() * 90 + 16, rand() * 45, rand() * 2);
+        }
+        function ridge(points, color, trees) {
+          ctx.fillStyle = color;
+          let noise = 0;
+          for (let x = 0; x < 227; x++) {
+            let i = 0;
+            while (points[i + 2] < x) i += 2;
+            noise = noise * 0.82 + rand() * 3 - 1.5;
+            const y =
+              points[i + 1] +
+              ((x - points[i]) / (points[i + 2] - points[i])) * (points[i + 3] - points[i + 1]) +
+              noise;
+            ctx.fillRect(x, y, 1, 155 - y);
+            if (trees && rand() < 0.65) pine(x, y + 2, rand() * trees + 4);
+          }
+        }
+        function pine(x, y, h) {
+          for (let n = 0; n < h; n++) {
+            const width = (0.06 + 0.13 * rand()) * n;
+            ctx.fillRect(x - width, y - h + n, width * 2 + 1, 1.4);
+          }
+        }
+        ridge([0, 71, 46, 91, 83, 59, 120, 101, 138, 92, 181, 116, 227, 67], "#ae5062");
+        ridge([0, 63, 50, 94, 85, 107, 112, 93, 156, 123, 227, 80], "#673958");
+        ridge([0, 76, 63, 122, 114, 139, 174, 112, 227, 83], "#283450", 9);
+        gradient(143, 84, "#ff9d6d", "#613b68");
+        for (let n = 0; n < 420; n++) {
+          ctx.fillStyle = n % 2 ? "#ffcc8855" : "#42295155";
+          ctx.fillRect(rand() * 227, 143 + rand() * 85, rand() * 29, rand() * 2);
+        }
+        ctx.fillStyle = "#101e35";
+        for (let x = 0; x < 227; x++) {
+          const y = 155 + Math.sin(x / 24) * 4;
+          const h = Math.max(0, 1 - Math.min(x, 227 - x) / 94);
+          ctx.fillRect(x, 143 - h * 17, 1, h * (y - 126));
+          if (h && rand() < 0.36) pine(x, 145 - h * 11, rand() * 48 * h + 4);
+        }
+        for (let x = 0; x < 65; x += 3) pine(x, 227, rand() * 1.5 * (65 - x) + 18);
+        pine(23, 216, 132);
+        pine(212, 218, 97);
+        for (let j = 0; j < 3; j++) {
+          const x = 44 + j * 13,
+            y = [42, 34, 39][j];
+          ctx.strokeStyle = "#361e3b";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x - 5, y - 2);
+          ctx.lineTo(x, y + 1);
+          ctx.lineTo(x + 5, y - 3);
+          ctx.stroke();
+        }
+      }
+
+      const descriptions = {
+        conv: "Slide a filter across the image and sum the weighted values in each window. These filters use fixed random weights.",
+        relu: "Keep positive responses and set negative values to zero.",
+        pool: "Keep the largest response in each 3 × 3 window, stepping two pixels at a time.",
+        lrn: "Scale each response using the strength of nearby channels at the same pixel.",
+      };
+      const lessons = {
+        full: "Each worker receives the whole input to every convolution and pool, then computes its own rows.",
+        halo: "Workers exchange only the rows their windows need across a split. These borders are called halos.",
+        short: "Each side sends one row too few. Look for red stripes where the final output changes.",
+      };
+      let bank = "random",
+        records = [],
+        controller,
+        mode = "halo",
+        selected = 6,
+        baseline,
+        wrong = [],
+        maps = [];
+      const buttons = layers.map(({ name, h, k }, i) => {
+        const b = document.createElement("button");
+        b.className = "layer";
+        b.innerHTML = "<canvas></canvas>" + name + "<small>" + h + "×" + h + "×" + k + "</small>";
+        b.onclick = () => select(i);
+        $("track").append(b);
+        return b;
+      });
+
+      function tiles() {
+        return bank === "random" ? [0, 3, 7, 11] : [0, 1, 6, 7];
+      }
+      function draw(canvas, i, channel = null) {
+        const { h, k } = layers[i],
+          data = maps[i];
+        const channels = channel === null ? tiles() : [channel];
+        const side = channels.length === 1 ? h : h * 2 + 1;
+        canvas.width = canvas.height = side;
+        const ctx = canvas.getContext("2d"),
+          pixels = ctx.createImageData(h, h);
+        channels.forEach((d, t) => {
+          let min = Infinity,
+            max = -Infinity;
+          for (let j = d; j < data.length; j += k) {
+            min = Math.min(min, data[j]);
+            max = Math.max(max, data[j]);
+          }
+          for (let j = 0; j < h * h; j++) {
+            const v = (data[j * k + d] - min) / (max - min || 1);
+            const red = i === 6 && wrong.includes(Math.floor(j / h));
+            const rgb = red
+              ? [180 + 75 * v, 31 + 60 * v, 53 + 50 * v]
+              : [23 + 45 * v + 180 * v ** 4, 16 + 220 * v, 55 + 130 * Math.sin(v * 2.3)];
+            pixels.data.set([...rgb, 255], 4 * j);
+          }
+          ctx.putImageData(pixels, (t % 2) * (h + 1), Math.floor(t / 2) * (h + 1));
+        });
+      }
+      function inspect() {
+        $("index").value = $("channel").value + " / " + layers[selected].k;
+        if (maps[selected]) draw($("detail"), selected, +$("channel").value - 1);
+      }
+      function select(i) {
+        clearField();
+        selected = i;
+        $("detail").tabIndex = i === 6 ? 0 : -1;
+        $("detail").setAttribute(
+          "aria-label",
+          i === 6 ? "Output. Tap or use arrows to trace a cell." : "Selected feature map",
+        );
+        buttons.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+        const { h, k, name, op } = layers[i];
+        $("title").textContent = i === 6 ? "Output · " + name : name;
+        $("shape").textContent = h + " × " + h + " × " + k;
+        $("explain").textContent =
+          i === 6
+            ? "Tap a cell or use arrow keys to trace it back to the picture."
+            : op === "conv" && bank !== "random"
+              ? {
+                  edges: "Directional contrast highlights boundaries.",
+                  blur: "A weighted average softens fine details.",
+                  corners: "A right-angle filter highlights contrasting corners.",
+                }[bank]
+              : descriptions[op];
+        $("channel").max = k;
+        $("channel").value = 1;
+        inspect();
+      }
+
+      // Predict all three payloads with the same ownership and window rules.
+      function payload(count, sharing) {
+        let total = 0,
+          w = 227,
+          c = 3;
+        for (const layer of layers) {
+          for (let i = 0; i < count; i++)
+            for (let j = 0; j < count; j++) {
+              if (i === j) continue;
+              const [a, b] = span({ ...layer, w }, i, j, count, sharing);
+              total += Math.max(0, b - a) * w * c * 4;
+            }
+          w = layer.h;
+          c = layer.k;
+        }
+        return total;
+      }
+
+      function report({ elapsed, times, sent, gpu }) {
+        $("total").value = elapsed.toFixed(1) + " ms";
+        $("compute").textContent = gpu ? "WebGPU call" : "CPU compute";
+        $("bytes").textContent = sent.toLocaleString("en-US") + " bytes";
+        modes.forEach((b) => {
+          const item = document.createElement("span");
+          if (mode === b.dataset.mode) item.className = "green";
+          const value = payload(times.length, b.dataset.mode);
+          item.innerHTML = b.textContent + "<b>" + value.toLocaleString("en-US") + " B</b>";
+          $("compare").append(item);
+        });
+        times.forEach((spans, i) => {
+          const lane = document.createElement("div");
+          lane.className = "lane";
+          const busy = spans.reduce((s, [a, b]) => s + b - a, 0);
+          lane.innerHTML = "W" + (i + 1) + '<div class="bar"></div>' + busy.toFixed(1) + " ms";
+          lane.setAttribute(
+            "aria-label",
+            "Worker " +
+              (i + 1) +
+              ", compute " +
+              busy.toFixed(1) +
+              " ms, other " +
+              (elapsed - busy).toFixed(1) +
+              " ms",
+          );
+          spans.forEach(([a, b], j) => {
+            const block = document.createElement("i");
+            block.style.left = (100 * a) / elapsed + "%";
+            block.style.width = (100 * (b - a)) / elapsed + "%";
+            block.title = layers[j].name + " · " + (b - a).toFixed(2) + " ms";
+            lane.firstElementChild.append(block);
+          });
+          $("timeline").append(lane);
+        });
+      }
+
+      function errors(actual, reference) {
+        const rows = new Set();
+        for (let i = 0; i < actual.length; i++)
+          if (!(Math.abs(actual[i] - reference[i]) <= 1e-5)) rows.add(Math.floor(i / (13 * 256)));
+        return Array.from(rows);
+      }
+
+      async function run() {
+        controller?.abort();
+        controller = new AbortController();
+        const { signal } = controller;
+        stopReplay();
+        $("slow").disabled = true;
+        $("progress").value = 0;
+        $("filters").disabled = true;
+        clearField();
+        const active = document.activeElement;
+        $("controls").disabled = $("reset").disabled = true;
+        $("status").value = "Starting workers…";
+        $("timeline").replaceChildren();
+        $("compare").replaceChildren();
+        $("bytes").textContent = $("total").value = $("verdict").textContent = "";
+        wrong = [];
+        maps = [];
+        buttons.forEach((b) => {
+          b.disabled = true;
+          b.firstChild.width = b.firstChild.height = 1;
+        });
+        $("detail").width = $("detail").height = 1;
+        const pixels = picture.getImageData(0, 0, 227, 227).data;
+        const image = new Float32Array(227 * 227 * 3);
+        for (let i = 0; i < image.length; i++) image[i] = pixels[i + Math.floor(i / 3)] / 2550;
+        const count = +$("workers").value;
+        function show(layer, map) {
+          const i = layers.indexOf(layer);
+          maps[i] = map;
+          if (i === 0 && !performance.getEntriesByName("first-map").length)
+            requestAnimationFrame(() => requestAnimationFrame(() => performance.mark("first-map")));
+          $("progress").value = i + 1;
+          draw(buttons[i].firstChild, i);
+          buttons[i].disabled = false;
+          select(i);
+          $("status").value = layers[i + 1]?.name || "Finishing…";
+        }
+        try {
+          let result;
+          if ($("gpu").selectedIndex) {
+            try {
+              result = await forward(image, count, mode, true, show, bank, signal);
+            } catch {
+              if (signal.aborted) return;
+              $("gpu").selectedIndex = 0;
+              $("gpu").hidden = true;
+            }
+          }
+          result ??= await forward(image, count, mode, false, show, bank, signal);
+          report(result);
+          records = result.records;
+          if (mode === "short" || result.gpu) {
+            $("status").value = "Checking output…";
+            baseline ??= (await forward(image, 1, "halo", false, undefined, bank, signal)).output;
+            wrong = errors(result.output, baseline);
+          } else baseline = result.output;
+          draw(buttons[6].firstChild, 6);
+          select(6);
+          $("verdict").className = wrong.length ? "bad" : "green";
+          $("verdict").textContent = wrong.length
+            ? wrong.length + " of 13 output rows differ"
+            : mode === "short"
+              ? "No rows differ"
+              : "43,264 values";
+          $("status").value = "✓ Complete · " + count + (count === 1 ? " worker" : " workers");
+          $("slow").disabled = !records.length;
+          $("slow").title = records.length
+            ? "Replay actual worker messages"
+            : "Add a worker to exchange rows";
+        } catch (e) {
+          if (signal.aborted) return;
+          $("status").value = "Run failed. Try again.";
+          console.error(e);
+        } finally {
+          if (!signal.aborted) {
+            $("filters").disabled = false;
+            $("controls").disabled = $("reset").disabled = false;
+            if (document.activeElement === document.body) active?.focus({ preventScroll: true });
+          }
+        }
+      }
+      const colors = ["#79efc0", "#70c2ff", "#ffb974", "#ce9cff", "#f6e480", "#ea9dd3", "#85dbe0", "#b2c3fe"];
+      const sides = [227, ...layers.map((l) => l.h)];
+      const owner = (row, h, n) => Math.ceil(((row + 1) * n) / h) - 1;
+      const range = (a, b) => (b === a + 1 ? String(b) : a + 1 + "–" + b);
+
+      // Half-open rectangles, clipped at each layer before inverting the next stride.
+      function receptive(x, y) {
+        const fields = [{ x, y, right: x + 1, bottom: y + 1 }];
+        for (let i = layers.length - 1; i >= 0; i--) {
+          const { s, p, f } = layers[i],
+            next = fields[0];
+          const lo = (v) => Math.max(0, v * s - p);
+          const hi = (v) => Math.min(sides[i], (v - 1) * s - p + f);
+          fields.unshift({ x: lo(next.x), y: lo(next.y), right: hi(next.right), bottom: hi(next.bottom) });
+        }
+        return fields;
+      }
+
+      // Only dependencies of the selected cell, even when a full band was sent.
+      function required(fields, i, n) {
+        const out = fields[i + 1],
+          h = sides[i],
+          { s, p, f } = layers[i],
+          trips = [];
+        for (let to = 0; to < n; to++) {
+          const start = Math.max(out.y, Math.floor((to * sides[i + 1]) / n));
+          const end = Math.min(out.bottom, Math.floor(((to + 1) * sides[i + 1]) / n));
+          if (start >= end) continue;
+          for (let r = Math.max(0, start * s - p); r < Math.min(h, (end - 1) * s - p + f); r++) {
+            const from = owner(r, h, n);
+            if (from === to) continue;
+            const missing = !records.some(
+              (e) => e.layer === i && e.from === from && e.to === to && e.a <= r && r < e.b,
+            );
+            const last = trips.at(-1);
+            if (last && last.from === from && last.to === to && last.b === r && last.missing === missing)
+              last.b++;
+            else trips.push({ from, to, a: r, b: r + 1, missing });
+          }
+        }
+        return trips;
+      }
+
+      let cell;
+      const moveCell = ([dx, dy]) => {
+        const move = (v, d) => Math.max(0, Math.min(12, (v ?? 6) + d));
+        trace(move(cell?.x, dx), move(cell?.y, dy));
+      };
+      const arrows = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowRight: [1, 0] };
+      $("move")
+        .querySelectorAll("button")
+        .forEach((b, i) => (b.onclick = () => moveCell(Object.values(arrows)[i])));
+      function clearField() {
+        cell = null;
+        $("field").hidden = $("cursor").hidden = true;
+      }
+      function workerTag(i) {
+        return '<b style="color:' + colors[i] + '">W' + (i + 1) + "</b>";
+      }
+      function trace(x, y) {
+        if (selected !== 6 || !maps[6] || $("controls").disabled) return;
+        cell = { x, y };
+        const n = +$("workers").value,
+          fields = receptive(x, y),
+          src = fields[0];
+        $("field").hidden = $("cursor").hidden = false;
+        $("cursor").style.left = (x * 100) / 13 + "%";
+        $("cursor").style.top = (y * 100) / 13 + "%";
+        $("coordinates").textContent =
+          "Row " +
+          (y + 1) +
+          " · Column " +
+          (x + 1) +
+          "  →  " +
+          (src.right - src.x) +
+          " × " +
+          (src.bottom - src.y) +
+          " input pixels";
+        $("owners").innerHTML = Array.from({ length: n }, (_, i) => workerTag(i)).join(" ");
+        $("path").replaceChildren();
+        for (let i = 7; i >= 0; i--) {
+          const h = sides[i],
+            box = fields[i],
+            tile = document.createElement("div");
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 260;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          if (i === 0) ctx.drawImage($("picture"), 0, 0, 260, 260);
+          else {
+            const temp = document.createElement("canvas");
+            draw(temp, i - 1, i === 7 ? +$("channel").value - 1 : 0);
+            ctx.drawImage(temp, 0, 0, 260, 260);
+          }
+          const v = (t) => (260 * t) / h;
+          const labels = [];
+          for (let j = 0; j < n; j++) {
+            const a = Math.floor((j * h) / n),
+              b = Math.floor(((j + 1) * h) / n);
+            ctx.fillStyle = colors[j] + "44";
+            ctx.fillRect(0, v(a), 260, v(b - a));
+            ctx.fillStyle = colors[j];
+            ctx.fillRect(0, v(a), 10, v(b - a));
+            ctx.fillStyle = "#101828";
+            ctx.fillRect(0, v(a), 260, 2);
+            if (b > box.y && a < box.bottom)
+              labels.push(workerTag(j) + " " + range(Math.max(a, box.y), Math.min(b, box.bottom)));
+          }
+          const trips = i === 7 ? [] : required(fields, i, n);
+          for (const t of trips) {
+            ctx.fillStyle = t.missing ? "#ff706c" : "#ffe598";
+            ctx.fillRect(10, v(t.a), 250, Math.max(3, v(t.b - t.a)));
+          }
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 5;
+          ctx.strokeRect(v(box.x) + 2, v(box.y) + 2, v(box.right - box.x) - 4, v(box.bottom - box.y) - 4);
+          tile.append(canvas);
+          const legend = document.createElement("div");
+          legend.innerHTML =
+            "<strong>" +
+            (i ? layers[i - 1].name : "Input") +
+            "</strong><br>Cols " +
+            range(box.x, box.right) +
+            "<br>" +
+            labels.join("<br>") +
+            trips
+              .map(
+                (t) =>
+                  '<div class="' +
+                  (t.missing ? "bad" : "travel") +
+                  '">' +
+                  range(t.a, t.b) +
+                  " → W" +
+                  (t.to + 1) +
+                  (t.missing ? " missing" : "") +
+                  "</div>",
+              )
+              .join("");
+          tile.append(legend);
+          $("path").append(tile);
+        }
+      }
+      // The output thumbnail contains four 13 x 13 maps with a one-pixel gutter.
+      buttons[6].onclick = (e) => {
+        select(6);
+        if (e.target !== buttons[6].firstChild) return;
+        const r = e.target.getBoundingClientRect();
+        const col = Math.floor(((e.clientX - r.left) * 27) / r.width),
+          row = Math.floor(((e.clientY - r.top) * 27) / r.height);
+        if (col === 13 || row === 13) return;
+        $("channel").value = 1 + tiles()[2 * Math.floor(row / 14) + Math.floor(col / 14)];
+        inspect();
+        trace(col % 14, row % 14);
+        if (cell) $("field").scrollIntoView({ block: "nearest" });
+      };
+      const detail = $("detail");
+      detail.onclick = (e) => {
+        const r = detail.getBoundingClientRect();
+        trace(
+          Math.min(12, Math.floor((13 * (e.clientX - r.left)) / r.width)),
+          Math.min(12, Math.floor((13 * (e.clientY - r.top)) / r.height)),
+        );
+        if (cell) $("field").scrollIntoView({ block: "nearest" });
+      };
+      detail.onkeydown = (e) => {
+        if (e.key === "Escape") return clearField();
+        const delta = { ...arrows, Enter: [0, 0], " ": [0, 0] }[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        moveCell(delta);
+        if (cell) $("field").scrollIntoView({ block: "nearest" });
+      };
+      $("closeField").onclick = () => {
+        clearField();
+        detail.focus();
+      };
+      const banks = document.querySelectorAll("[data-bank]");
+      banks.forEach(
+        (b) =>
+          (b.onclick = () => {
+            bank = b.dataset.bank;
+            banks.forEach((x) => x.setAttribute("aria-pressed", x === b));
+            baseline = null;
+            run();
+          }),
+      );
+
+      let playback,
+        frame = 0;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      function stopReplay() {
+        clearInterval(playback);
+        playback = null;
+        $("replay").hidden = true;
+      }
+      function renderPacket() {
+        const { from, to, bytes, a, b, layer } = records[frame],
+          n = +$("workers").value;
+        $("packet").innerHTML = layers[layer].name + " · " + workerTag(from) + " → " + workerTag(to);
+        $("position").textContent = frame + 1 + " / " + records.length;
+        $("flight").replaceChildren();
+        const scene = document.createElement("div");
+        scene.className = "scene";
+        const left = (i) => (100 * (i + 0.5)) / n + "%";
+        for (let i = 0; i < n; i++) {
+          const node = document.createElement("div");
+          node.innerHTML = workerTag(i);
+          node.className = i === from || i === to ? "end" : "";
+          scene.append(node);
+        }
+        const stripe = document.createElement("i");
+        stripe.style.setProperty("--source", left(from));
+        stripe.style.setProperty("--dest", left(to));
+        stripe.style.setProperty("--color", colors[from]);
+        stripe.className = playback ? "moving" : "";
+        scene.append(stripe);
+        const arrow = document.createElement("span");
+        arrow.style.left = left(Math.min(from, to));
+        arrow.style.width = (100 * Math.abs(from - to)) / n + "%";
+        arrow.className = from < to ? "right" : "left";
+        scene.append(arrow);
+        const summary = document.createElement("div");
+        summary.className = "packetInfo";
+        summary.innerHTML =
+          (layer ? layers[layer - 1].name : "Input") +
+          " rows " +
+          range(a, b) +
+          " &nbsp; · &nbsp; <strong>" +
+          bytes.toLocaleString("en-US") +
+          " bytes</strong>";
+        $("flight").append(scene, summary);
+        $("play").textContent = playback ? "Pause" : "Play";
+      }
+      function playPackets() {
+        clearInterval(playback);
+        playback = setInterval(() => {
+          if (frame === records.length - 1) {
+            clearInterval(playback);
+            playback = null;
+          } else frame++;
+          renderPacket();
+        }, 1800);
+        renderPacket();
+      }
+      function replay() {
+        if (!records.length) return;
+        stopReplay();
+        frame = 0;
+        $("replay").hidden = false;
+        if (reduce.matches) renderPacket();
+        else playPackets();
+      }
+      $("slow").onclick = () => {
+        replay();
+        $("replay").scrollIntoView({ block: "nearest" });
+      };
+      $("closeReplay").onclick = () => {
+        stopReplay();
+        $("slow").focus();
+      };
+      $("play").onclick = () => {
+        if (playback) {
+          clearInterval(playback);
+          playback = null;
+          renderPacket();
+        } else {
+          if (frame === records.length - 1) frame = 0;
+          playPackets();
+        }
+      };
+      function seek(step) {
+        clearInterval(playback);
+        playback = null;
+        frame = (frame + step + records.length) % records.length;
+        renderPacket();
+      }
+      $("next").onclick = () => seek(1);
+      $("prev").onclick = () => seek(-1);
+      const steps = [
+        [1, "full", ".split", "One worker takes the whole picture. No rows travel."],
+        [4, "full", "#traffic", "Four workers each get everything. Watch the byte count."],
+        [4, "halo", "#replay", "Only the borders cross now. The output stays the same."],
+        [4, "short", "#target", "Leave one row behind. Red stripes show where the answer changes."],
+        [4, "halo", "#field", "Borders restored. Follow one cell back to its patch in the input."],
+      ];
+      let current = -1,
+        timer,
+        deadline,
+        tourToken = 0;
+      function spotlight(selector) {
+        document.querySelector(".focus")?.classList.remove("focus");
+        const el = document.querySelector(selector);
+        el.classList.add("focus");
+        const rect = el.getBoundingClientRect();
+        const space = innerHeight - $("guide").offsetHeight - 36;
+        scrollTo({
+          top: scrollY + rect.top - Math.max(10, (space - rect.height) / 2),
+          behavior: reduce.matches ? "instant" : "smooth",
+        });
+      }
+      function leave() {
+        clearTimeout(timer);
+        current = -1;
+        document.querySelector(".focus")?.classList.remove("focus");
+        $("guide").hidden = true;
+        document.querySelector("main").inert = false;
+        $("tour").disabled = false;
+        stopReplay();
+        $("tour").focus({ preventScroll: true });
+      }
+      async function advance(event) {
+        clearTimeout(timer);
+        const token = ++tourToken,
+          step = ++current;
+        if (step >= steps.length) return leave();
+        const [n, sharing, selector, caption] = steps[step];
+        $("guide").hidden = false;
+        $("tour").disabled = true;
+        document.querySelector("main").inert = true;
+        $("step").value = "STEP " + (step + 1) + " / 5";
+        $("advance").textContent = step === 4 ? "Finish" : "Next →";
+        $("dots").innerHTML = steps
+          .map((_, i) => '<i class="' + (i <= step ? "lit" : "") + '"></i>')
+          .join("");
+        if (!step) $("leave").focus({ preventScroll: true });
+        $("workers").value = $("number").value = n;
+        mode = sharing;
+        modes.forEach((m) => m.setAttribute("aria-pressed", m.dataset.mode === mode));
+        $("lesson").textContent = lessons[mode];
+        $("caption").textContent = caption;
+        // Keep automatic steps on the same one-minute clock. A manual skip
+        // starts a fresh interval. Always leave time to see a slow result.
+        deadline = (!step || event ? performance.now() : deadline) + 12000;
+        spotlight(step === 0 ? selector : ".modes");
+        await run();
+        if (current !== step || token !== tourToken) return;
+        if (step === 2 && !$("slow").disabled) replay();
+        if (step === 4) trace(6, 6);
+        spotlight(document.querySelector(selector).hidden ? ".pipeline" : selector);
+        timer = setTimeout(advance, Math.max(3000, deadline - performance.now()));
+      }
+      $("tour").onclick = $("advance").onclick = advance;
+      $("leave").onclick = leave;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && current >= 0) leave();
+      });
+
+      $("channel").oninput = () => {
+        inspect();
+        if (cell) trace(cell.x, cell.y);
+      };
+      $("workers").oninput = () => ($("number").value = $("workers").value);
+      $("workers").onchange = run;
+      $("gpu").onchange = run;
+      $("run").onclick = run;
+      const modes = document.querySelectorAll("[data-mode]");
+      modes.forEach(
+        (b) =>
+          (b.onclick = () => {
+            mode = b.dataset.mode;
+            modes.forEach((m) => m.setAttribute("aria-pressed", b === m));
+            $("lesson").textContent = lessons[mode];
+            run();
+          }),
+      );
+      $("upload").onclick = () => $("file").click();
+      $("file").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = "";
+        const src = URL.createObjectURL(file);
+        $("filters").disabled = $("tour").disabled = true;
+        try {
+          $("controls").disabled = $("reset").disabled = true;
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          picture.clearRect(0, 0, 227, 227);
+          picture.drawImage(img, 0, 0, 227, 227);
+          baseline = null;
+          await run();
+        } catch {
+          $("status").value = "Choose a valid image";
+        } finally {
+          URL.revokeObjectURL(src);
+          $("filters").disabled = $("tour").disabled = false;
+          $("controls").disabled = $("reset").disabled = false;
+        }
+      };
+      $("reset").onclick = () => {
+        landscape();
+        baseline = null;
+        run();
+      };
+      $("lesson").textContent = lessons[mode];
+
+      landscape();
+      select(6);
+      // Give the input an unobstructed paint before launching any workers.
+      $("controls").disabled = $("filters").disabled = $("reset").disabled = true;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          performance.mark("sample-visible");
+          if (!controller) run();
+          navigator.gpu
+            ?.requestAdapter()
+            .then((adapter) => {
+              if (adapter) $("gpu").hidden = false;
+            })
+            .catch(() => {});
+        }),
+      );
+    </script>
+  </body>
+</html>
