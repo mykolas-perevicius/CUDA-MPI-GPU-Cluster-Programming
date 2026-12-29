@@ -24,3 +24,5 @@ $(TARGET): $(OBJS)
 
 clean:
 	rm -f $(OBJS) $(TARGET)
+
+src/main.o: ../../check.hpp

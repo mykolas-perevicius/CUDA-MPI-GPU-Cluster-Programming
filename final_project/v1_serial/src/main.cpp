@@ -7,6 +7,8 @@
 
 #include "alexnet.hpp" // Include the header for the forward pass function
 
+#include "../../check.hpp"
+
 int main(int argc, char* argv[]) {
     // --- Basic Setup ---
     srand(time(0)); // Seed random number generator
@@ -64,9 +66,11 @@ int main(int argc, char* argv[]) {
     std::cout << "Initialization complete." << std::endl;
 
 
-    // --- Perform Forward Pass ---
+    const bool check = std::getenv("ALEXNET_CHECK_OUTPUT");
+    if (check) checkInput(h_inputData, paramsConv1, paramsConv2);
     try {
         alexnetForwardPass(h_inputData, paramsConv1, paramsConv2, H, W, C);
+        if (check) writeOutput(h_inputData);
     } catch (const std::exception& e) {
         std::cerr << "Error during forward pass: " << e.what() << std::endl;
         return 1;
