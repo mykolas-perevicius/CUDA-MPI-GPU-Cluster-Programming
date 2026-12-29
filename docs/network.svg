@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="178" viewBox="0 0 980 178" role="img" aria-labelledby="title desc">
+  <title id="title">Two AlexNet blocks, from pixels to feature maps</title>
+  <desc id="desc">Both convolutions are followed by ReLU and max pooling. Local response normalization follows the second pool. Dimensions are height by width by channels.</desc>
+  <rect width="980" height="178" rx="12" fill="#f4f7fa"/>
+  <rect x="175" y="14" width="336" height="150" rx="10" fill="#dcebf9"/>
+  <rect x="527" y="14" width="439" height="150" rx="10" fill="#d8f2eb"/>
+  <g fill="#152f47" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="15">
+    <g font-size="14" font-weight="bold" letter-spacing="2">
+      <text x="83" y="41">INPUT</text>
+      <text x="343" y="41" fill="#16568a">BLOCK 1</text>
+      <text x="746" y="41" fill="#126556">BLOCK 2</text>
+    </g>
+    <g fill="none" stroke="#466075" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M152 88h38m-8-7 8 7-8 7 M332 88h35m-8-7 8 7-8 7 M494 88h44m-8-7 8 7-8 7 M676 88h31m-8-7 8 7-8 7 M834 88h27m-8-7 8 7-8 7"/>
+    </g>
+    <g font-weight="bold" font-size="16">
+      <text x="83" y="82">RGB tensor</text>
+      <text x="261" y="82">Conv + ReLU</text>
+      <text x="430" y="82">Max pool</text>
+      <text x="607" y="82">Conv + ReLU</text>
+      <text x="770" y="82">Max pool</text>
+      <text x="910" y="82">LRN</text>
+    </g>
+    <text x="83" y="105">Synthetic</text>
+    <text x="261" y="105">11×11, stride 4</text>
+    <text x="430" y="105">3×3, stride 2</text>
+    <text x="607" y="105">5×5, pad 2</text>
+    <text x="770" y="105">3×3, stride 2</text>
+    <text x="910" y="105">Window 5</text>
+    <g font-weight="bold">
+      <text x="83" y="141">227×227×3</text>
+      <text x="261" y="141">55×55×96</text>
+      <text x="430" y="141">27×27×96</text>
+      <text x="607" y="141">27×27×256</text>
+      <text x="770" y="141">13×13×256</text>
+      <text x="910" y="141">13×13×256</text>
+    </g>
+  </g>
+</svg>
