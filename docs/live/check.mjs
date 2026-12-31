@@ -95,7 +95,7 @@ for (const engine of [chromium, webkit, firefox]) {
     const borders = await traffic();
     console.log(engine.name(), "borders", borders);
     assert.equal(borders, 355572);
-    assert.equal(await page.locator("#compare span").count(), 3);
+    await checkScaling(page);
     assert.equal(await page.locator(".bar i").count(), 28);
     assert.equal(await page.locator(".lane").count(), 4);
     assert.equal(await page.locator(".layer canvas").count(), 8);
@@ -160,11 +160,15 @@ for (const engine of [chromium, webkit, firefox]) {
       samples.add(sample);
     }
     assert.equal(samples.size, 4);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await walkTour(page, client, true);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await walkTour(page, client, false);
     if (client) {
       const start = Date.now();
       await page.locator("#tour").tap();
       for (const [i, sharing] of ["full", "full", "halo", "short", "halo"].entries()) {
-        await page.waitForFunction((i) => current === i && !document.querySelector("#controls").disabled, i, {
+        await page.waitForFunction((i) => current === i && ready, i, {
           timeout: 90000,
         });
         assert.equal(await page.evaluate(() => mode), sharing);
@@ -196,14 +200,24 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.notEqual(await page.locator("#picture").evaluate((c) => c.toDataURL()), original);
     await page.locator("#workers").press("End");
     await done();
-    assert.equal(await page.locator(".lane").count(), 8);
+    assert.equal(await page.locator(".lane").count(), 16);
 
     async function compare(count, mode, gpu = false) {
       const result = await page.evaluate(
         async ({ count, mode, gpu }) => {
           const rand = random(42);
           const input = Float32Array.from({ length: 227 * 227 * 3 }, () => rand() * 0.1);
-          const { output, times, sent } = await forward(input, count, mode, gpu);
+          const { output, times, sent, records } = await forward(input, count, mode, gpu);
+          if (records.reduce((n, r) => n + r.bytes, 0) !== sent)
+            throw Error("Transfer log and sent bytes disagree");
+          if (
+            mode === "halo" &&
+            counts[count - 1].some((row, i) => {
+              const events = records.filter((r) => r.layer === i);
+              return row.messages !== events.length || events.reduce((n, r) => n + r.bytes, 0) !== row.bytes;
+            })
+          )
+            throw Error("Model and recorded worker transfers disagree");
           return { values: Array.from(output), times, sent, expected: payload(count, mode) };
         },
         { count, mode, gpu },
@@ -214,17 +228,17 @@ for (const engine of [chromium, webkit, firefox]) {
       let max = 0;
       for (const [i, x] of result.values.entries()) {
         const delta = Math.abs(reference[i] - x);
-        if (!(delta <= 1e-5)) assert.fail("Mismatch at " + i + " absolute error " + delta);
+        if (delta !== 0) assert.fail("Mismatch at " + i + " absolute error " + delta);
         max = Math.max(max, delta);
       }
       console.log(engine.name(), gpu ? "WebGPU" : "CPU", mode, count, result.sent, "bytes, max error", max);
     }
-    for (const count of [1, 2, 3, 4, 7]) {
+    for (let count = 1; count <= 16; count++) {
       await compare(count, "halo");
       await compare(count, "full");
     }
     if (await page.locator("#gpu").isVisible()) {
-      for (const count of [1, 2, 3, 4, 7]) await compare(count, "halo", true);
+      for (const count of [1, 2, 3, 4, 7, 16]) await compare(count, "halo", true);
     } else console.log(engine.name(), "WebGPU unavailable");
     assert.deepEqual(faults, []);
   } finally {
@@ -274,4 +288,192 @@ async function checkFields(page) {
     }
   }
   console.log("169 receptive fields × 8 stages match brute force");
+}
+// Independent oracle: enumerate every input row touched by each output
+// window. Deduplicate only within a directed sender/receiver pair.
+function enumerate(p) {
+  const shapes = [
+    [227, 3, 55, 96, 11, 4, 0],
+    [55, 96, 55, 96, 1, 1, 0],
+    [55, 96, 27, 96, 3, 2, 0],
+    [27, 96, 27, 256, 5, 1, 2],
+    [27, 256, 27, 256, 1, 1, 0],
+    [27, 256, 13, 256, 3, 2, 0],
+    [13, 256, 13, 256, 1, 1, 0],
+  ];
+  function owners(h) {
+    const ids = [];
+    for (let i = 0; i < p; i++) while (ids.length < Math.floor(((i + 1) * h) / p)) ids.push(i);
+    return ids;
+  }
+  return shapes.map(([w, c, h, k, f, s, pad], i) => {
+    const src = owners(w),
+      dst = owners(h),
+      transfers = new Map(),
+      work = Array(p).fill(0);
+    for (let y = 0; y < h; y++) {
+      const to = dst[y];
+      for (let r = y * s - pad; r < y * s - pad + f; r++) {
+        if (r < 0 || r >= w || src[r] === to) continue;
+        const pair = src[r] + "-" + to;
+        if (!transfers.has(pair)) transfers.set(pair, new Set());
+        transfers.get(pair).add(r);
+      }
+      for (let d = 0; d < k; d++) {
+        const cost = [363, 1, 9, 2400, 1, 9, Math.min(k - 1, d + 2) - Math.max(0, d - 2) + 1][i];
+        work[to] += h * cost;
+      }
+    }
+    const bytes = [...transfers.values()].reduce((n, rs) => n + rs.size * w * c * 4, 0);
+    return {
+      bytes,
+      messages: transfers.size,
+      units: work.reduce((a, b) => a + b, 0),
+      largest: Math.max(...work),
+    };
+  });
+}
+
+async function checkScaling(page) {
+  const data = await page.evaluate(() =>
+    counts.map((rows, i) => ({
+      rows: rows.map(({ name, ...r }) => r),
+      slow: estimate(i + 1, 1),
+      fast: estimate(i + 1, 10000),
+      fixed: amdahl(i + 1),
+      scaled: gustafson(i + 1),
+    })),
+  );
+  assert.equal(data.length, 16);
+  for (const [index, { rows, slow, fast, fixed, scaled }] of data.entries()) {
+    const p = index + 1;
+    assert.deepEqual(rows, enumerate(p));
+    for (const e of [slow, fast]) {
+      assert.ok(e.compute > 0 && e.wait >= 0 && e.exchange >= 0);
+      assert.equal(e.total, e.compute + e.wait + e.exchange);
+      const critical = rows.reduce((sum, r) => sum + r.largest, 0) / 1e7;
+      const transfer = rows.reduce((t, r) => t + r.bytes / (e === slow ? 1000 : 1e7) + r.messages * 0.02, 0);
+      assert.ok(Math.abs(e.total - critical - transfer) < 1e-9);
+    }
+    if (p === 1) assert.equal(slow.total, slow.compute);
+    else {
+      assert.ok(slow.total > data[0].slow.total);
+      assert.ok(fast.total < data[0].fast.total);
+    }
+    assert.ok(Math.abs(fixed - p / (0.1 * p + 0.9)) < 1e-10);
+    assert.ok(Math.abs(scaled - (0.1 + 0.9 * p)) < 1e-10);
+  }
+  const measured = await page.locator("#timing").innerText();
+  const clock = await page.locator("#history").innerText();
+  const file = "../../final_project/logs/summary_fullsuite_20250509_124616.csv";
+  const source = readFileSync(file, "utf8")
+    .split("\n")
+    .filter((line) => line.includes("V2 2.1-broadcast-all"));
+  assert.equal(source.length, 2);
+  for (const row of source) {
+    const [, ms] = row.match(/✔,"✔",([\d.]+),"13x13x256"/);
+    assert.ok(clock.includes(ms + " ms"));
+  }
+  assert.ok(clock.includes(file.slice(6)) && !clock.includes("V4"));
+  assert.ok(!clock.includes("610.17") && !clock.includes("898.987"));
+  const records = source.map((row) => row.split('"').at(-2));
+  assert.equal(records[0], records[1]);
+  await page.locator("nav a").tap();
+  await page.locator("#parallel").press("End");
+  assert.match(await page.locator("#basis").innerText(), /3 of 16/);
+  await page.locator("#linkSpeed").press("Home");
+  assert.match(await page.locator("#finding").innerText(), /slower/);
+  await page.locator("#linkSpeed").press("End");
+  assert.match(await page.locator("#finding").innerText(), /faster/);
+  await page.locator("#parallel").press("Home");
+  assert.match(await page.locator("#finding").innerText(), /No borders/);
+  assert.equal(await page.locator("#timing").innerText(), measured);
+  assert.equal(await page.locator("#history").innerText(), clock);
+  await page.locator("#model summary").tap();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator("#model summary").tap();
+  assert.ok(
+    await page.evaluate(() => {
+      const adds = (el) => {
+        const numbers = Array.from(el.querySelectorAll("b"), (b) =>
+          Math.round(parseFloat(b.textContent) * 100),
+        );
+        return numbers.length === 4 && numbers[0] + numbers[1] + numbers[2] === numbers[3];
+      };
+      if (!adds($("observed"))) return false;
+      for (const rate of [0, 100, 200, 300, 400])
+        for (let i = 1; i <= 16; i++) {
+          $("parallel").value = i;
+          $("linkSpeed").value = rate;
+          model();
+          if (!adds($("sum"))) return false;
+        }
+      return true;
+    }),
+  );
+  console.log("All 16 partitions match the independent cost and row oracle");
+}
+
+async function walkTour(page, client, touch) {
+  const key = (key) => page.keyboard.press(key);
+  const click = (id) => page.locator("#" + id).tap();
+  if (touch) await click("tour");
+  else {
+    await page.locator("#tour").focus();
+    await key("Enter");
+  }
+  await page.waitForFunction(() => document.activeElement.id === "pause");
+  if (touch) await click("pause");
+  else {
+    await key("Space");
+    await key("Shift+Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "advance");
+    await key("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "pause");
+    await key("Tab");
+    await key("Tab");
+  }
+  const dialog = page.getByRole("dialog", { name: "Guided tour" });
+  for (const [i, expected] of [
+    /0 bytes sent/,
+    /8,419,140 bytes/,
+    /355,572 bytes/,
+    /rows differ/,
+    /67 × 67/,
+  ].entries()) {
+    await page.waitForFunction((i) => current === i && ready, i, { timeout: 120000 });
+    const tree = await dialog.ariaSnapshot();
+    assert.match(tree, expected);
+    assert.match(tree, /Resume/);
+    assert.match(tree, /Exit tour/);
+    assert.match(tree, i === 4 ? /Finish/ : /Next/);
+    if (client) {
+      const nodes = (await client.send("Accessibility.getFullAXTree")).nodes.filter((n) => !n.ignored);
+      assert.ok(nodes.some((n) => n.role.value === "dialog" && n.name.value === "Guided tour"));
+      assert.ok(nodes.some((n) => n.role.value === "StaticText" && expected.test(n.name?.value)));
+      assert.equal(nodes.filter((n) => n.role.value === "button").length, 3);
+    }
+    await page.waitForFunction(
+      () => {
+        const target = document.querySelector(".focus").getBoundingClientRect();
+        const overlay = document.querySelector("#guide").getBoundingClientRect();
+        return (
+          target.top >= 0 &&
+          target.bottom <= overlay.top &&
+          overlay.bottom <= innerHeight &&
+          document.documentElement.scrollWidth <= 402
+        );
+      },
+      null,
+      { timeout: 5000 },
+    );
+    if (touch) await click("advance");
+    else {
+      assert.equal(await page.evaluate(() => document.activeElement.id), "advance");
+      await key("Enter");
+    }
+  }
+  assert.ok(await dialog.isHidden());
+  assert.equal(await page.evaluate(() => document.activeElement.id), "tour");
+  console.log(touch ? "Touch" : "Keyboard", "tour and accessibility tree passed at 402 × 874");
 }
