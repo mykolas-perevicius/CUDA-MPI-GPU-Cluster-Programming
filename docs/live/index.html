@@ -653,9 +653,7 @@
       #dots .lit {
         background: var(--mint);
       }
-      main[inert] {
-        padding-bottom: 55vh;
-      }
+
       @media (max-width: 950px) {
         #path {
           grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -705,6 +703,333 @@
           margin-top: 10px;
         }
       }
+      :root {
+        --amber: #ffbe78;
+        --blue: #90baff;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      nav a {
+        color: var(--blue);
+        font-size: 14px;
+        padding: 12px 0;
+        text-decoration: none;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      #scaling {
+        margin-top: 36px;
+        padding: 30px 0 0;
+        border-top: 1px solid var(--edge);
+        scroll-margin: 8px;
+      }
+      #scaling h2 {
+        font-size: clamp(27px, 3.2vw, 40px);
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+      }
+      .eyebrow {
+        font: 600 12px/1.5 monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 8px;
+      }
+      #timing .eyebrow,
+      #best {
+        color: var(--mint);
+      }
+      #history .eyebrow,
+      .gold {
+        color: var(--amber);
+      }
+      #scaling .panel,
+      #history {
+        margin-top: 18px;
+      }
+      .knobs,
+      .lawGrid,
+      .record {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px;
+        align-items: center;
+      }
+      .knobs label {
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .knobs output {
+        font-size: 16px;
+      }
+      #linkSpeed {
+        accent-color: var(--blue);
+      }
+      #rateLabel {
+        color: var(--blue);
+      }
+      #finding {
+        margin: 16px 0;
+        padding: 12px 14px;
+        background: #1e2b37;
+        border-left: 3px solid var(--blue);
+        border-radius: 4px;
+        font-size: 15px;
+      }
+      #finding.slower {
+        border-color: var(--amber);
+        background: #342921;
+      }
+      .chartHead {
+        display: flex;
+        justify-content: space-between;
+        font: 13px monospace;
+        color: var(--low);
+      }
+      #columns {
+        display: grid;
+        grid-template-columns: repeat(16, 1fr);
+        gap: clamp(3px, 1vw, 16px);
+        height: 200px;
+        background: repeating-linear-gradient(to bottom, var(--edge) 0px 1px, transparent 1px 25%);
+        margin: 10px 0 30px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .column {
+        height: 100%;
+        display: flex;
+        flex-direction: column-reverse;
+        position: relative;
+        opacity: 0.67;
+      }
+      .column.picked {
+        opacity: 1;
+        background: #ffffff10;
+        outline: 1px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .column b {
+        position: absolute;
+        top: calc(100% + 5px);
+        align-self: center;
+        font: 12px monospace;
+      }
+      .parts {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 10px 0;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .parts b {
+        display: block;
+        font-size: 16px;
+        white-space: nowrap;
+      }
+      .parts span {
+        border-top: 4px solid var(--edge);
+        padding: 7px 0;
+      }
+      .parts span:nth-child(1) {
+        border-color: var(--mint);
+      }
+      .parts span:nth-child(2) {
+        border-color: var(--amber);
+      }
+      .parts span:nth-child(3) {
+        border-color: var(--blue);
+      }
+      .parts span:last-child {
+        text-align: right;
+      }
+      #model .sum {
+        margin-top: 14px;
+      }
+      #timing .parts b {
+        font-size: 13px;
+      }
+      #timing .legend {
+        flex-wrap: wrap;
+      }
+      .legend span:nth-child(2):before,
+      .bar .exchange {
+        background: var(--amber);
+      }
+      .bar,
+      .legend span:nth-child(3):before {
+        background: #54657e;
+      }
+      .bar .exchange {
+        position: absolute;
+        height: 100%;
+      }
+      #model table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 13px/1.8 monospace;
+      }
+      #model :is(th, td) {
+        text-align: right;
+      }
+      #model :is(th, td):first-child {
+        text-align: left;
+      }
+      #model tr {
+        border-bottom: 1px solid var(--edge);
+      }
+      #model caption {
+        text-align: left;
+        color: var(--ink);
+        margin-bottom: 6px;
+      }
+      #model ul {
+        padding-left: 18px;
+      }
+      #model li {
+        margin: 6px 0;
+      }
+      #laws h3 {
+        font-size: 23px;
+        margin: 0;
+      }
+      .lawGrid {
+        margin: 14px 0;
+      }
+      .lawGrid svg {
+        width: 100%;
+        max-height: 280px;
+      }
+      .lawGrid output {
+        margin-left: 8px;
+        color: var(--ink);
+      }
+      .lawGrid p {
+        margin: 4px 0 14px;
+      }
+      .record {
+        margin: 18px 0;
+        color: var(--low);
+      }
+      .record strong {
+        display: block;
+        font-size: clamp(18px, 2.5vw, 28px);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      #history code {
+        overflow-wrap: anywhere;
+      }
+      #guide {
+        max-height: 95dvh;
+        overflow: auto;
+      }
+      #guide #pause {
+        margin-left: auto;
+      }
+      #guide button {
+        min-height: 44px;
+      }
+      #guide #caption {
+        margin: 7px 0;
+      }
+      #guide #spoken {
+        color: var(--mint);
+        font-size: 14px;
+        margin: 6px 0;
+      }
+      #target.focus {
+        box-shadow: 0 0 0 100vmax #03070a9c;
+      }
+      .scene.many > div {
+        font-size: 10px;
+        letter-spacing: -0.5px;
+      }
+      .scene.many {
+        gap: 1px;
+      }
+      .scene.many i {
+        width: 15px;
+      }
+      @media (max-width: 740px) {
+        .knobs,
+        .lawGrid {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        nav {
+          gap: 12px;
+        }
+        nav a {
+          font-size: 13px;
+        }
+        #model table {
+          font-size: 11px;
+        }
+        #columns {
+          height: 156px;
+        }
+        #model .parts b,
+        #timing .parts b {
+          font-size: 12px;
+        }
+        .parts {
+          font-size: 11px;
+        }
+        .chartHead {
+          font-size: 12px;
+        }
+        .record {
+          gap: 8px;
+          font-size: 12px;
+        }
+        #guide button {
+          padding: 6px 10px;
+        }
+        #guide {
+          padding: 10px 14px;
+        }
+        #guide #step {
+          font-size: 12px;
+        }
+        #model .row.note {
+          flex-wrap: wrap;
+        }
+      }
+
+      main[inert] #field :is(#move, .note, button),
+      main[inert] #replay button,
+      main[inert] #position {
+        display: none;
+      }
+      main[inert] #field #path {
+        margin: 10px 0;
+      }
+      #columns {
+        cursor: pointer;
+      }
+      #timing .legend {
+        gap: 8px;
+      }
+      #guide button {
+        white-space: nowrap;
+      }
+      @media (max-width: 440px) {
+        header .brand {
+          gap: 5px;
+          font-size: 16px;
+        }
+        nav {
+          gap: 9px;
+        }
+        #tour {
+          padding: 6px 9px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -714,7 +1039,9 @@
           <path d="M2 9 15 2 28 9 15 16Z M2 15 15 22 28 15 M2 21 15 28 28 21" /></svg
         >Layer Lab
       </div>
-      <button id="tour">▷ &nbsp; 1 min tour</button>
+      <nav aria-label="Explore">
+        <a href="#scaling">Scaling ↓</a><button id="tour">▷ &nbsp; 1 min tour</button>
+      </nav>
     </header>
     <main>
       <h1>AlexNet in parallel</h1>
@@ -724,7 +1051,7 @@
         <input hidden style="display: none" id="file" type="file" accept="image/png,image/jpeg,image/webp" />
         <div class="split">
           <label class="row" for="workers">Web Workers <output id="number">4</output></label>
-          <input id="workers" type="range" min="1" max="8" value="4" />
+          <input id="workers" type="range" min="1" max="16" value="4" />
         </div>
         <div class="choice">
           <div class="caption">Data sharing</div>
@@ -799,15 +1126,28 @@
           </div>
         </section>
         <section class="panel" id="timing">
+          <div class="eyebrow">Measured in this browser</div>
+          <p class="note" id="runLabel"></p>
           <div class="row">
             <h2>Worker timeline</h2>
             <output id="total"></output>
           </div>
-          <div class="legend"><span id="compute">Compute</span><span>Wait &amp; overhead</span></div>
+          <div class="legend">
+            <span id="compute">Compute</span><span>Exchange call</span><span>Other / wait</span>
+          </div>
           <div id="timeline"></div>
+          <div id="observed"></div>
+          <p class="note">
+            Each lane spans the same wall time. The row of totals averages the lanes. Exchange includes
+            copying rows and waiting for messages. Other includes synchronization, scheduling and drawing.
+            Short intervals can fall below clock resolution.
+          </p>
           <div class="row" id="traffic"><span>Between workers</span><strong id="bytes"></strong></div>
-          <div id="compare" class="note"></div>
-          <div class="note">Browser timings only. These do not predict cluster performance.</div>
+
+          <div class="note">
+            Browser timings do not predict cluster performance.
+            <a href="#scaling" class="green">Explore the model ↓</a>
+          </div>
         </section>
       </div>
       <section id="field" class="panel" hidden>
@@ -840,20 +1180,175 @@
           stripes mark output rows where any channel differs from a complete pass by more than 0.00001.
         </p>
         <p>
-          The comparison predicts bytes for the current worker count. The total above it counts actual
-          payloads. Bytes count the float32 values sent through worker-to-worker ports. Setup, input
-          distribution, map copies for display and the separate accuracy check are excluded. Each bar spans
-          the same wall time after setup. The number beside it adds up the green intervals. Green measures the
-          layer routine, including dispatch and readback on WebGPU. Gray includes exchanges, synchronization,
-          drawing and scheduling. Clock resolution can hide very short layers.
+          Bytes count the actual float32 payloads sent between workers. The clock starts after worker setup
+          and input distribution, and stops before the separate accuracy check. Each lane spans the same wall
+          time. Its number adds up the green intervals. Green covers the layer routine, including dispatch and
+          readback on WebGPU. The GPU sums each normalization window, then the worker does the final power and
+          division with the CPU path’s rounding. Amber covers the exchange routine when a peer sends or
+          receives. Gray includes local preparation, synchronization, drawing and scheduling. Clock resolution
+          can hide very short layers.
         </p>
       </details>
+      <section id="scaling" aria-labelledby="scaleTitle" tabindex="-1">
+        <div class="eyebrow">Simple model · estimates only</div>
+        <h2 id="scaleTitle">Why more workers stop helping</h2>
+        <p>
+          Split the same picture into thinner bands. Each worker gets less arithmetic, but more borders cross
+          the network.
+        </p>
+        <div class="panel" id="model">
+          <div class="knobs">
+            <div>
+              <label class="row" for="parallel">Model workers <output id="pLabel">4</output></label>
+              <input type="range" id="parallel" min="1" max="16" value="4" />
+            </div>
+            <div>
+              <label class="row" for="linkSpeed">Network speed <output id="rateLabel"></output></label>
+              <input
+                type="range"
+                id="linkSpeed"
+                min="0"
+                max="400"
+                step="1"
+                value="200"
+                aria-describedby="speedHelp"
+              />
+            </div>
+          </div>
+          <p id="speedHelp" class="note">
+            Try a slower link. These controls change only the estimates below.
+          </p>
+          <div id="finding" role="status" aria-atomic="true"></div>
+          <div class="chartHead"><span>Estimated time per image</span><span id="peak"></span></div>
+          <div id="columns" aria-hidden="true"></div>
+          <div class="row note"><span>Workers · 1 to 16</span><span id="best"></span></div>
+          <div id="sum" class="sum"></div>
+          <div id="basis" class="note"></div>
+          <p id="trade"></p>
+          <details>
+            <summary>Layer counts and assumptions</summary>
+            <table>
+              <caption id="modelCaption"></caption>
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Work units</th>
+                  <th>Bytes</th>
+                  <th>Messages</th>
+                </tr>
+              </thead>
+              <tbody id="accounts"></tbody>
+            </table>
+            <p>Payloads for this split under each policy</p>
+            <div id="compare"></div>
+            <ul>
+              <li>
+                One fixed 227 × 227 RGB image uses the page’s seven dense CPU layers and complete borders.
+              </li>
+              <li>
+                Worker i owns rows from floor(iH/p) up to, excluding, floor((i+1)H/p) at each height H,
+                starting at i = 0.
+              </li>
+              <li>
+                Each worker runs at an assumed 10 billion work units per second, independent of the browser
+                and cluster.
+              </li>
+              <li>These are relative costs for illustration, not hardware operation counts.</li>
+              <li>One multiply-add counts as one unit, including taps on padded zeros.</li>
+              <li>ReLU costs one unit per value and pooling one per tap.</li>
+              <li>
+                Normalization costs one unit per in-range channel in the five-channel window, ignoring the
+                final power and division.
+              </li>
+              <li>Compute is average work per worker divided by the assumed rate.</li>
+              <li>
+                At each layer, waiting is the slowest worker’s compute time minus the average across all
+                workers.
+              </li>
+              <li>A barrier has no additional cost, and workers with zero output rows still wait.</li>
+              <li>
+                Each nonempty directed border slice is one message of complete rows with four bytes per value.
+              </li>
+              <li>One shared link serializes all messages without overlapping computation.</li>
+              <li>
+                Each message costs an assumed 20 µs plus payload divided by the selected rate in decimal MB/s.
+              </li>
+              <li>
+                Setup, input distribution, output gathering, display, memory costs and hardware contention are
+                excluded.
+              </li>
+              <li>Displayed components share rounding differences so they add up to the displayed total.</li>
+            </ul>
+          </details>
+        </div>
+        <section class="panel" id="laws" aria-labelledby="lawTitle">
+          <div class="eyebrow">Theory · ideal speedup</div>
+          <h3 id="lawTitle">What if the problem grows?</h3>
+          <p class="note">
+            Both examples ignore communication and imbalance. Each assumes 10% serial time in its own
+            reference run.
+          </p>
+          <div class="lawGrid">
+            <svg
+              id="curves"
+              viewBox="0 0 340 184"
+              role="img"
+              aria-label="Ideal speedup from 1 through 16 workers. Amdahl bends toward a limit of ten. Gustafson grows linearly."
+            ></svg>
+            <div>
+              <strong class="green">Amdahl · fixed work</strong><output id="fixed"></output>
+              <p>
+                With one image, the serial part of the one-worker run limits how much faster the same job can
+                get.
+              </p>
+              <strong class="gold">Gustafson · scaled work</strong><output id="scaled"></output>
+              <p>
+                With a fixed time budget, more workers can handle a larger job if the serial part stays at 10%
+                of the parallel run.
+              </p>
+            </div>
+          </div>
+          <small>For p workers, Amdahl = 1 / (0.1 + 0.9 / p) and Gustafson = p − 0.1(p − 1).</small>
+        </section>
+      </section>
+      <section class="panel" id="history" aria-labelledby="historyTitle">
+        <div class="eyebrow">Recorded runs · 9 May 2025</div>
+        <h2 id="historyTitle">From the cluster logs</h2>
+        <p>V2.1 broadcast used MPI on CPUs. The two-process log places one rank on each of two hosts.</p>
+        <div class="record">
+          <div><strong>854.876 ms</strong>One process · single host</div>
+          <div><strong>859.128 ms</strong>Two processes · two hosts</div>
+        </div>
+        <p>
+          These are individual runs. Their first five outputs match each other. The logs do not prove
+          agreement with V1 or isolate communication time. The repository flags cross-version discrepancies in
+          <code>final_project/PROBLEMS.txt</code>.
+        </p>
+        <p class="note">
+          Source · <code>final_project/logs/summary_fullsuite_20250509_124616.csv</code>, V2 2.1-broadcast-all
+          rows, ExecutionTime_ms. Rank placement comes from
+          <code>final_project/logs/fullsuite_20250509_124616_nixos/run_v2_2.1_broadcast_all_np2.log</code>.
+        </p>
+      </section>
     </main>
-    <aside id="guide" hidden aria-label="Guided tour">
-      <div class="row"><output id="step"></output><button id="leave">Exit tour</button></div>
-      <div id="caption" aria-live="polite"></div>
+    <aside
+      id="guide"
+      role="dialog"
+      aria-modal="true"
+      hidden
+      aria-label="Guided tour"
+      aria-describedby="caption spoken"
+    >
       <div class="row">
-        <div id="dots"></div>
+        <span class="mono" id="step"></span><button id="pause">Pause</button
+        ><button id="leave">Exit tour</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="caption"></div>
+        <div id="spoken"></div>
+      </div>
+      <div class="row">
+        <div id="dots" aria-hidden="true"></div>
         <button id="advance">Next →</button>
       </div>
     </aside>
@@ -869,6 +1364,7 @@
           b = cut(w, from + 1);
         if (f === 1) return from === to ? [a, b] : [0, 0];
         if (mode === "full") return [a, b];
+        if (cut(h, to) === cut(h, to + 1)) return [0, 0];
         let low = cut(h, to) * s - p,
           high = (cut(h, to + 1) - 1) * s - p + f;
         if (mode === "short") {
@@ -929,7 +1425,7 @@
               );
           });
           await Promise.all(pending);
-          return { input, sent, transfers };
+          return { input, sent, transfers, peers: sent > 0 || pending.length > 0 };
         }
 
         // Hand-built spatial filters. Mix RGB in block one. Each second
@@ -952,6 +1448,13 @@
           // Contrast one quadrant with the other three (a right-angle template).
           if (x === 0 || y === 0) return 0;
           return (scale * (x > 0 && y > 0 ? 1 : -1 / 3)) / (radius * radius);
+        }
+
+        // WGSL pow allows implementation-dependent error. Finish both paths
+        // with the same float32 normalization after summing the channel window.
+        function normalize(value, sum) {
+          const round = Math.fround;
+          return value / round(round(2 + round(0.00002 * sum)) ** 0.75);
         }
 
         function cpu({ op, w, c, h, k, f, s, p }, start, size, input, filter) {
@@ -994,7 +1497,7 @@
                   let sum = 0;
                   for (let l = Math.max(0, d - 2); l <= Math.min(c - 1, d + 2); l++)
                     sum = round(sum + round(input[offset + l] ** 2));
-                  out[j + d] = input[i] / round(round(2 + round(0.00002 * sum)) ** 0.75);
+                  out[j + d] = normalize(input[i], sum);
                 }
               }
           }
@@ -1024,7 +1527,7 @@
         for(var d=max(0,ch-2);d<=min(C-1,ch+2);d++){
           let v=a[base+d]; sum+=v*v;
         }
-        z[i]=a[base+ch]/pow(2.0+0.00002*sum,0.75);`,
+        z[i]=sum;`,
           };
           const code = `
       @group(0) @binding(0) var<storage,read> a:array<f32>;
@@ -1075,6 +1578,10 @@
           await read.mapAsync(GPUMapMode.READ);
           const out = new Float32Array(read.getMappedRange().slice(0));
           buffers.forEach((b) => b.destroy());
+          if (op === "lrn") {
+            const base = start * w * c;
+            for (let i = 0; i < size; i++) out[i] = normalize(input[base + i], out[i]);
+          }
           return out;
         }
 
@@ -1103,13 +1610,24 @@
               postMessage({});
               return;
             }
-            const { input, sent, transfers } = await exchange(data);
+            const entered = performance.timeOrigin + performance.now();
+            const { input, sent, transfers, peers } = await exchange(data);
             const start = cut(data.h, rank),
               size = (cut(data.h, rank + 1) - start) * data.h * data.k;
             const before = performance.timeOrigin + performance.now();
-            local = await (device ? graphics : cpu)(data, start, size, input, weights[data.filter]);
+            local = size
+              ? await (device ? graphics : cpu)(data, start, size, input, weights[data.filter])
+              : new Float32Array(0);
             const after = performance.timeOrigin + performance.now();
-            postMessage({ local, start, sent, transfers, before, after });
+            postMessage({
+              local,
+              start,
+              sent,
+              transfers,
+              exchangeStart: peers ? entered : before,
+              before,
+              after,
+            });
           } catch (e) {
             postMessage({ error: String(e) });
           }
@@ -1177,11 +1695,11 @@
             const { h, k } = layer;
             output = new Float32Array(h * h * k);
             const parts = await Promise.all(team.map((_, i) => send(i, { ...layer, w, c })));
-            parts.forEach(({ local, start, before, after, transfers, sent: bytes }, i) => {
+            parts.forEach(({ local, start, exchangeStart, before, after, transfers, sent: bytes }, i) => {
               output.set(local, start * h * k);
               sent += bytes;
               for (const event of transfers) records.push({ ...event, layer: layers.indexOf(layer) });
-              times[i].push([before - begin, after - begin]);
+              times[i].push([exchangeStart - begin, before - begin, after - begin]);
             });
             w = h;
             c = k;
@@ -1354,61 +1872,280 @@
         inspect();
       }
 
-      // Predict all three payloads with the same ownership and window rules.
-      function payload(count, sharing) {
-        let total = 0,
-          w = 227,
+      // One message per nonempty intersection, using exactly the worker's row cuts.
+      // ReLU and LRN don't need other rows. Count every directed transfer once.
+      function ledger(p, sharing = "halo") {
+        let w = 227,
           c = 3;
-        for (const layer of layers) {
-          for (let i = 0; i < count; i++)
-            for (let j = 0; j < count; j++) {
-              if (i === j) continue;
-              const [a, b] = span({ ...layer, w }, i, j, count, sharing);
-              total += Math.max(0, b - a) * w * c * 4;
+        return layers.map((layer) => {
+          const { op, h, k, f } = layer;
+          let bytes = 0,
+            messages = 0;
+          for (let from = 0; from < p; from++)
+            for (let to = 0; to < p; to++) {
+              if (from === to) continue;
+              const [a, b] = span({ ...layer, w }, from, to, p, sharing);
+              if (b > a) {
+                messages++;
+                bytes += (b - a) * w * c * Float32Array.BYTES_PER_ELEMENT;
+              }
             }
-          w = layer.h;
-          c = layer.k;
-        }
-        return total;
+          // LRN's outer two channels on each side lack two and one neighbors.
+          const pixel = { conv: k * f * f * c, relu: k, pool: k * f * f, lrn: 5 * k - 6 }[op];
+          const units = h * h * pixel;
+          w = h;
+          c = k;
+          return { name: layer.name, units, bytes, messages, largest: Math.ceil(h / p) * h * pixel };
+        });
       }
+      function payload(p, sharing) {
+        return ledger(p, sharing).reduce((n, row) => n + row.bytes, 0);
+      }
+      const messageMs = 0.02,
+        unitsPerMs = 1e7;
+      const counts = Array.from({ length: 16 }, (_, i) => ledger(i + 1));
+      function estimate(p, rate) {
+        const rows = counts[p - 1];
+        const sum = (key) => rows.reduce((s, r) => s + r[key], 0);
+        const bytes = sum("bytes"),
+          messages = sum("messages");
+        const compute = sum("units") / p / unitsPerMs;
+        const wait = sum("largest") / unitsPerMs - compute;
+        const exchange = messages * messageMs + bytes / (1000 * rate);
+        return { p, compute, exchange, wait, bytes, messages, total: compute + wait + exchange };
+      }
+
+      const fmt = (n) => n.toLocaleString("en-US");
+      const series = ["var(--mint)", "var(--amber)", "var(--blue)"];
+      // Allocate the last hundredth by largest remainder. The displayed
+      // components always add to the rounded wall time, including ties.
+      function breakdown(el, values, measured = false) {
+        const ticks = values.map((v) => v * 100);
+        const rounded = ticks.map(Math.floor);
+        const sum = (a) => a.reduce((m, v) => m + v, 0);
+        const total = Math.round(sum(ticks)),
+          remainder = total - sum(rounded);
+        const order = [0, 1, 2].sort((a, b) => ticks[b] - rounded[b] - (ticks[a] - rounded[a]));
+        for (let i = 0; i < remainder; i++) rounded[order[i]]++;
+        const labels = [
+          "Compute",
+          measured ? "Exchange" : "Borders",
+          measured ? "Other / wait" : "Waiting",
+          "Total",
+        ];
+        el.innerHTML =
+          '<div class="parts">' +
+          [...rounded, total]
+            .map((v, i) => "<span>" + labels[i] + "<b>" + (v / 100).toFixed(2) + " ms</b></span>")
+            .join("") +
+          "</div>";
+        return (total / 100).toFixed(2) + " ms";
+      }
+      const amdahl = (p) => 1 / (0.1 + 0.9 / p),
+        gustafson = (p) => p - 0.1 * (p - 1);
+      function curves(p) {
+        const x = (n) => 32 + (n - 1) * 19.2,
+          y = (v) => 154 - v * 9;
+        const label = (u, v, t) =>
+          '<text x="' + u + '" y="' + v + '" fill="#b9c8db" font-size="11">' + t + "</text>";
+        let svg = [0, 4, 8, 12, 16]
+          .map((v) => label(2, y(v) + 4, v + "×") + '<path stroke="#344250" d="M32 ' + y(v) + 'H320"/>')
+          .join("");
+        svg += [1, 4, 8, 12, 16].map((n) => label(x(n) - 5, 169, n)).join("") + label(148, 182, "Workers");
+        svg += '<path d="M' + x(p) + ' 8V154" stroke="#a5b3bf" stroke-dasharray="3,4"/>';
+        [amdahl, gustafson].forEach((fn, i) => {
+          const pts = counts.map((_, j) => x(j + 1) + "," + y(fn(j + 1))).join(" ");
+          svg +=
+            '<g stroke="' +
+            series[i] +
+            '" stroke-width="2.5" fill="none"><polyline points="' +
+            pts +
+            '"/><circle fill="#141a20" cx="' +
+            x(p) +
+            '" cy="' +
+            y(fn(p)) +
+            '" r="4"/></g>';
+        });
+        $("curves").innerHTML = svg;
+        $("fixed").value = amdahl(p).toFixed(2) + "× at " + p;
+        $("scaled").value = gustafson(p).toFixed(2) + "× at " + p;
+      }
+      function model() {
+        const p = +$("parallel").value;
+        const rate = +Math.pow(10, +$("linkSpeed").value / 100).toFixed(2);
+        const all = counts.map((_, i) => estimate(i + 1, rate));
+        const r = all[p - 1],
+          one = all[0].total,
+          fast = all.reduce((a, b) => (a.total <= b.total ? a : b));
+        const peak = Math.max(...all.map((x) => x.total));
+        $("pLabel").value = p;
+        $("rateLabel").value = fmt(rate) + " MB/s";
+        $("linkSpeed").setAttribute("aria-valuetext", fmt(rate) + " megabytes per second");
+        $("peak").textContent = "0 – " + peak.toFixed(2) + " ms";
+        $("columns").innerHTML = all
+          .map((item) => {
+            const slices = [item.compute, item.exchange, item.wait]
+              .map((v, i) => '<i style="height:' + (v / peak) * 100 + "%;background:" + series[i] + '"></i>')
+              .join("");
+            return (
+              '<div class="column ' +
+              (item.p === p ? "picked" : "") +
+              '" title="' +
+              item.total.toFixed(2) +
+              ' ms">' +
+              slices +
+              "<b>" +
+              item.p +
+              "</b></div>"
+            );
+          })
+          .join("");
+        $("best").textContent = "Fastest here · " + fast.p + (fast.p === 1 ? " worker" : " workers");
+        breakdown($("sum"), [r.compute, r.exchange, r.wait]);
+        const margin = one - r.compute - r.wait - messageMs * r.messages;
+        const threshold = margin > 0 ? r.bytes / 1000 / margin : Infinity;
+        const diff = r.total - one;
+        const comparison =
+          Math.abs(diff) < 0.005
+            ? "Within 0.01 ms of one worker"
+            : Math.abs(diff).toFixed(2) + " ms " + (diff > 0 ? "slower" : "faster") + " than one worker";
+        $("finding").classList.toggle("slower", diff > 0);
+        $("finding").textContent =
+          p === 1
+            ? "One worker takes " + one.toFixed(2) + " ms. No borders cross."
+            : p +
+              " workers take " +
+              r.total.toFixed(2) +
+              " ms. " +
+              comparison +
+              ". Below about " +
+              threshold.toFixed(2) +
+              " MB/s, this split loses to one worker.";
+        $("basis").textContent =
+          fmt(r.bytes) +
+          " border bytes in " +
+          r.messages +
+          " messages. " +
+          (p > 13
+            ? p - 13 + " of " + p + " workers have no final row."
+            : "The last layer has only 13 rows to divide.");
+        // Show why one more worker can lose even as average arithmetic falls.
+        const left = p === 16 ? all[p - 2] : r,
+          right = p === 16 ? r : all[p];
+        const saved = left.compute - right.compute;
+        const overhead = right.wait + right.exchange - left.wait - left.exchange;
+        const delta = right.total - left.total;
+        const trend =
+          Math.abs(delta) < 0.005
+            ? "almost unchanged"
+            : Math.abs(delta).toFixed(2) + " ms " + (delta > 0 ? "longer" : "shorter");
+        $("trade").textContent =
+          "From " +
+          left.p +
+          " to " +
+          right.p +
+          " workers, average compute falls by " +
+          saved.toFixed(2) +
+          " ms. Exchange and waiting together " +
+          (overhead > 0 ? "rise" : "fall") +
+          " by " +
+          Math.abs(overhead).toFixed(2) +
+          " ms. The total is " +
+          trend +
+          ".";
+        $("compare").innerHTML = Array.from(
+          modes,
+          (b) => "<span>" + b.textContent + "<b>" + fmt(payload(p, b.dataset.mode)) + " B</b></span>",
+        ).join("");
+        $("modelCaption").textContent = "Complete borders · " + p + (p === 1 ? " worker" : " workers");
+        $("accounts").innerHTML = counts[p - 1]
+          .map(
+            (o) =>
+              '<tr><th scope="row">' +
+              o.name +
+              "</th><td>" +
+              fmt(o.units) +
+              "</td><td>" +
+              fmt(o.bytes) +
+              "</td><td>" +
+              o.messages +
+              "</td></tr>",
+          )
+          .join("");
+        curves(p);
+      }
+      $("parallel").oninput = $("linkSpeed").oninput = model;
+      $("columns").onclick = (e) => {
+        const col = e.target.closest(".column");
+        if (!col) return;
+        $("parallel").value = [...$("columns").children].indexOf(col) + 1;
+        model();
+      };
 
       function report({ elapsed, times, sent, gpu }) {
-        $("total").value = elapsed.toFixed(1) + " ms";
-        $("compute").textContent = gpu ? "WebGPU call" : "CPU compute";
-        $("bytes").textContent = sent.toLocaleString("en-US") + " bytes";
-        modes.forEach((b) => {
-          const item = document.createElement("span");
-          if (mode === b.dataset.mode) item.className = "green";
-          const value = payload(times.length, b.dataset.mode);
-          item.innerHTML = b.textContent + "<b>" + value.toLocaleString("en-US") + " B</b>";
-          $("compare").append(item);
-        });
+        $("compute").textContent = gpu ? "WebGPU + CPU" : "CPU compute";
+        $("bytes").textContent = fmt(sent) + " bytes";
+        $("runLabel").textContent =
+          times.length +
+          (times.length === 1 ? " worker" : " workers") +
+          " · " +
+          document.querySelector("[data-mode][aria-pressed=true]").textContent;
+        let work = 0,
+          communication = 0;
         times.forEach((spans, i) => {
+          let busy = 0,
+            exchange = 0,
+            last = 0;
           const lane = document.createElement("div");
           lane.className = "lane";
-          const busy = spans.reduce((s, [a, b]) => s + b - a, 0);
-          lane.innerHTML = "W" + (i + 1) + '<div class="bar"></div>' + busy.toFixed(1) + " ms";
-          lane.setAttribute(
-            "aria-label",
-            "Worker " +
-              (i + 1) +
-              ", compute " +
-              busy.toFixed(1) +
-              " ms, other " +
-              (elapsed - busy).toFixed(1) +
-              " ms",
-          );
-          spans.forEach(([a, b], j) => {
-            const block = document.createElement("i");
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          function segment(a, b, name, transfer) {
+            const block = document.createElement(transfer ? "span" : "i");
+            if (transfer) block.className = "exchange";
             block.style.left = (100 * a) / elapsed + "%";
             block.style.width = (100 * (b - a)) / elapsed + "%";
-            block.title = layers[j].name + " · " + (b - a).toFixed(2) + " ms";
-            lane.firstElementChild.append(block);
+            block.title = name + " · " + (b - a).toFixed(2) + " ms";
+            bar.append(block);
+          }
+          // Different clock precision across worker realms can offset endpoints.
+          const clip = (t) => Math.min(elapsed, Math.max(last, t));
+          spans.forEach(([start, before, after], j) => {
+            const a = clip(start),
+              b = Math.max(a, clip(before)),
+              c = Math.max(b, clip(after));
+            if (b > a) segment(a, b, layers[j].name + " exchange", true);
+            segment(b, c, layers[j].name, false);
+            exchange += b - a;
+            busy += c - b;
+            last = c;
           });
+          work += busy;
+          communication += exchange;
+          const label =
+            "Worker " +
+            (i + 1) +
+            ", compute " +
+            busy.toFixed(2) +
+            " ms, exchange " +
+            exchange.toFixed(2) +
+            " ms, other " +
+            (elapsed - busy - exchange).toFixed(2) +
+            " ms";
+          lane.setAttribute("role", "img");
+          lane.setAttribute("aria-label", label);
+          lane.title = label;
+          lane.append("W" + (i + 1), bar, busy.toFixed(1) + " ms");
           $("timeline").append(lane);
         });
+        const compute = work / times.length,
+          exchange = communication / times.length;
+        $("total").value = breakdown(
+          $("observed"),
+          [compute, exchange, Math.max(0, elapsed - compute - exchange)],
+          true,
+        );
       }
-
       function errors(actual, reference) {
         const rows = new Set();
         for (let i = 0; i < actual.length; i++)
@@ -1429,7 +2166,8 @@
         $("controls").disabled = $("reset").disabled = true;
         $("status").value = "Starting workers…";
         $("timeline").replaceChildren();
-        $("compare").replaceChildren();
+        $("observed").replaceChildren();
+        $("runLabel").textContent = "";
         $("bytes").textContent = $("total").value = $("verdict").textContent = "";
         wrong = [];
         maps = [];
@@ -1497,7 +2235,24 @@
           }
         }
       }
-      const colors = ["#79efc0", "#70c2ff", "#ffb974", "#ce9cff", "#f6e480", "#ea9dd3", "#85dbe0", "#b2c3fe"];
+      const colors = [
+        "#79efc0",
+        "#70c2ff",
+        "#ffb974",
+        "#ce9cff",
+        "#f6e480",
+        "#ea9dd3",
+        "#85dbe0",
+        "#b2c3fe",
+        "#fecaca",
+        "#bef264",
+        "#a3e6ff",
+        "#fdba74",
+        "#c4b5fd",
+        "#f0abfc",
+        "#84ccff",
+        "#d5e9a5",
+      ];
       const sides = [227, ...layers.map((l) => l.h)];
       const owner = (row, h, n) => Math.ceil(((row + 1) * n) / h) - 1;
       const range = (a, b) => (b === a + 1 ? String(b) : a + 1 + "–" + b);
@@ -1699,11 +2454,11 @@
         $("position").textContent = frame + 1 + " / " + records.length;
         $("flight").replaceChildren();
         const scene = document.createElement("div");
-        scene.className = "scene";
+        scene.className = n > 8 ? "scene many" : "scene";
         const left = (i) => (100 * (i + 0.5)) / n + "%";
         for (let i = 0; i < n; i++) {
           const node = document.createElement("div");
-          node.innerHTML = workerTag(i);
+          node.innerHTML = n > 8 ? workerTag(i).replace("W", "") : workerTag(i);
           node.className = i === from || i === to ? "end" : "";
           scene.append(node);
         }
@@ -1778,12 +2533,15 @@
       const steps = [
         [1, "full", ".split", "One worker takes the whole picture. No rows travel."],
         [4, "full", "#traffic", "Four workers each get everything. Watch the byte count."],
-        [4, "halo", "#replay", "Only the borders cross now. The output stays the same."],
+        [4, "halo", "#replay", "Only the borders cross now. Compare the same output with fewer bytes."],
         [4, "short", "#target", "Leave one row behind. Red stripes show where the answer changes."],
         [4, "halo", "#field", "Borders restored. Follow one cell back to its patch in the input."],
       ];
       let current = -1,
         timer,
+        paused = false,
+        remaining = 0,
+        ready = false,
         deadline,
         tourToken = 0;
       function spotlight(selector) {
@@ -1797,6 +2555,30 @@
           behavior: reduce.matches ? "instant" : "smooth",
         });
       }
+      function schedule() {
+        clearTimeout(timer);
+        if (ready && !paused) timer = setTimeout(advance, Math.max(3000, deadline - performance.now()));
+      }
+      $("pause").onclick = () => {
+        paused = !paused;
+        $("pause").textContent = paused ? "Resume" : "Pause";
+        if (paused) {
+          clearTimeout(timer);
+          remaining = deadline - performance.now();
+          if (playback) seek(0);
+        } else {
+          deadline = performance.now() + Math.max(3000, remaining);
+          if (current === 2 && ready && !reduce.matches && records.length) playPackets();
+          schedule();
+        }
+      };
+      $("guide").onkeydown = (e) => {
+        if (e.key !== "Tab") return;
+        const order = [$("pause"), $("leave"), $("advance")];
+        const index = order.indexOf(document.activeElement);
+        e.preventDefault();
+        order[(index + (e.shiftKey ? 2 : 1)) % 3].focus();
+      };
       function leave() {
         clearTimeout(timer);
         current = -1;
@@ -1805,7 +2587,8 @@
         document.querySelector("main").inert = false;
         $("tour").disabled = false;
         stopReplay();
-        $("tour").focus({ preventScroll: true });
+        document.querySelector("header").inert = false;
+        $("tour").focus();
       }
       async function advance(event) {
         clearTimeout(timer);
@@ -1813,30 +2596,61 @@
           step = ++current;
         if (step >= steps.length) return leave();
         const [n, sharing, selector, caption] = steps[step];
+        ready = false;
+        if (!step) {
+          paused = false;
+          $("pause").textContent = "Pause";
+        }
+        remaining = 12000;
+        document.querySelector("header").inert = true;
         $("guide").hidden = false;
         $("tour").disabled = true;
         document.querySelector("main").inert = true;
-        $("step").value = "STEP " + (step + 1) + " / 5";
+        $("step").textContent = "STEP " + (step + 1) + " / 5";
         $("advance").textContent = step === 4 ? "Finish" : "Next →";
         $("dots").innerHTML = steps
           .map((_, i) => '<i class="' + (i <= step ? "lit" : "") + '"></i>')
           .join("");
-        if (!step) $("leave").focus({ preventScroll: true });
+        if (!step) $("pause").focus({ preventScroll: true });
         $("workers").value = $("number").value = n;
         mode = sharing;
         modes.forEach((m) => m.setAttribute("aria-pressed", m.dataset.mode === mode));
         $("lesson").textContent = lessons[mode];
         $("caption").textContent = caption;
+        $("spoken").textContent = "Step " + (step + 1) + " of 5 · Running…";
         // Keep automatic steps on the same one-minute clock. A manual skip
         // starts a fresh interval. Always leave time to see a slow result.
         deadline = (!step || event ? performance.now() : deadline) + 12000;
         spotlight(step === 0 ? selector : ".modes");
         await run();
         if (current !== step || token !== tourToken) return;
-        if (step === 2 && !$("slow").disabled) replay();
+        if (step === 2 && !$("slow").disabled) {
+          replay();
+          if (paused) seek(0);
+        }
         if (step === 4) trace(6, 6);
-        spotlight(document.querySelector(selector).hidden ? ".pipeline" : selector);
-        timer = setTimeout(advance, Math.max(3000, deadline - performance.now()));
+        const ok = $("status").value.includes("Complete");
+        const result = [
+          "1 worker · " + $("bytes").textContent + " sent",
+          "4 workers · " + $("bytes").textContent + " sent",
+          $("bytes").textContent +
+            " total. " +
+            (records.length
+              ? "Example transfer, W" +
+                (records[0].from + 1) +
+                " to W" +
+                (records[0].to + 1) +
+                ", " +
+                fmt(records[0].bytes) +
+                " bytes."
+              : ""),
+          $("verdict").textContent,
+          $("coordinates").textContent,
+        ][step];
+        $("spoken").textContent = "Step " + (step + 1) + " of 5 · " + (ok ? result : $("status").value);
+        ready = true;
+        spotlight(!ok || document.querySelector(selector).hidden ? ".pipeline" : selector);
+        schedule();
       }
       $("tour").onclick = $("advance").onclick = advance;
       $("leave").onclick = leave;
@@ -1900,6 +2714,7 @@
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           performance.mark("sample-visible");
+          model();
           if (!controller) run();
           navigator.gpu
             ?.requestAdapter()
